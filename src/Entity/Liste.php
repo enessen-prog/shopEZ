@@ -16,25 +16,28 @@ class Liste
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $DateCreation = null;
-
-    #[ORM\ManyToOne(inversedBy: 'listes')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?utilisateur $utilisateur_id = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    private ?\DateTimeInterface $date_creation = null;
 
     /**
-     * @var Collection<int, Article>
+     * @var Collection<int, ListeArticle>
      */
-    #[ORM\ManyToMany(targetEntity: Article::class, inversedBy: 'listes')]
-    private Collection $article_id;
+    #[ORM\OneToMany(targetEntity: ListeArticle::class, mappedBy: 'liste_id')]
+    private Collection $listeArticles;
+
+    /**
+     * @var Collection<int, CollaborateurListe>
+     */
+    #[ORM\OneToMany(targetEntity: CollaborateurListe::class, mappedBy: 'liste_id')]
+    private Collection $collaborateurListes;
 
     public function __construct()
     {
-        $this->article_id = new ArrayCollection();
+        $this->listeArticles = new ArrayCollection();
+        $this->collaborateurListes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -54,7 +57,7 @@ class Liste
         return $this->nom;
     }
 
-    public function setNom(?string $nom): static
+    public function setNom(string $nom): static
     {
         $this->nom = $nom;
 
@@ -63,48 +66,72 @@ class Liste
 
     public function getDateCreation(): ?\DateTimeInterface
     {
-        return $this->DateCreation;
+        return $this->date_creation;
     }
 
-    public function setDateCreation(?\DateTimeInterface $DateCreation): static
+    public function setDateCreation(\DateTimeInterface $date_creation): static
     {
-        $this->DateCreation = $DateCreation;
-
-        return $this;
-    }
-
-    public function getUtilisateurId(): ?utilisateur
-    {
-        return $this->utilisateur_id;
-    }
-
-    public function setUtilisateurId(?utilisateur $utilisateur_id): static
-    {
-        $this->utilisateur_id = $utilisateur_id;
+        $this->date_creation = $date_creation;
 
         return $this;
     }
 
     /**
-     * @return Collection<int, Article>
+     * @return Collection<int, ListeArticle>
      */
-    public function getArticleId(): Collection
+    public function getListeArticles(): Collection
     {
-        return $this->article_id;
+        return $this->listeArticles;
     }
 
-    public function addArticleId(Article $articleId): static
+    public function addListeArticle(ListeArticle $listeArticle): static
     {
-        if (!$this->article_id->contains($articleId)) {
-            $this->article_id->add($articleId);
+        if (!$this->listeArticles->contains($listeArticle)) {
+            $this->listeArticles->add($listeArticle);
+            $listeArticle->setListeId($this);
         }
 
         return $this;
     }
 
-    public function removeArticleId(Article $articleId): static
+    public function removeListeArticle(ListeArticle $listeArticle): static
     {
-        $this->article_id->removeElement($articleId);
+        if ($this->listeArticles->removeElement($listeArticle)) {
+            // set the owning side to null (unless already changed)
+            if ($listeArticle->getListeId() === $this) {
+                $listeArticle->setListeId(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, CollaborateurListe>
+     */
+    public function getCollaborateurListes(): Collection
+    {
+        return $this->collaborateurListes;
+    }
+
+    public function addCollaborateurListe(CollaborateurListe $collaborateurListe): static
+    {
+        if (!$this->collaborateurListes->contains($collaborateurListe)) {
+            $this->collaborateurListes->add($collaborateurListe);
+            $collaborateurListe->setListeId($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCollaborateurListe(CollaborateurListe $collaborateurListe): static
+    {
+        if ($this->collaborateurListes->removeElement($collaborateurListe)) {
+            // set the owning side to null (unless already changed)
+            if ($collaborateurListe->getListeId() === $this) {
+                $collaborateurListe->setListeId(null);
+            }
+        }
 
         return $this;
     }

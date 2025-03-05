@@ -22,17 +22,17 @@ class Utilisateur
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $MotDePasse = null;
+    private ?string $mot_de_passe = null;
 
     /**
-     * @var Collection<int, Liste>
+     * @var Collection<int, CollaborateurListe>
      */
-    #[ORM\OneToMany(targetEntity: Liste::class, mappedBy: 'utilisateur_id')]
-    private Collection $listes;
+    #[ORM\OneToMany(targetEntity: CollaborateurListe::class, mappedBy: 'colaborateur_id')]
+    private Collection $collaborateurListes;
 
     public function __construct()
     {
-        $this->listes = new ArrayCollection();
+        $this->collaborateurListes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -73,40 +73,40 @@ class Utilisateur
 
     public function getMotDePasse(): ?string
     {
-        return $this->MotDePasse;
+        return $this->mot_de_passe;
     }
 
-    public function setMotDePasse(string $MotDePasse): static
+    public function setMotDePasse(string $mot_de_passe): static
     {
-        $this->MotDePasse = $MotDePasse;
+        $this->mot_de_passe = $mot_de_passe;
 
         return $this;
     }
 
     /**
-     * @return Collection<int, Liste>
+     * @return Collection<int, CollaborateurListe>
      */
-    public function getListes(): Collection
+    public function getCollaborateurListes(): Collection
     {
-        return $this->listes;
+        return $this->collaborateurListes;
     }
 
-    public function addListe(Liste $liste): static
+    public function addCollaborateurListe(CollaborateurListe $collaborateurListe): static
     {
-        if (!$this->listes->contains($liste)) {
-            $this->listes->add($liste);
-            $liste->setUtilisateurId($this);
+        if (!$this->collaborateurListes->contains($collaborateurListe)) {
+            $this->collaborateurListes->add($collaborateurListe);
+            $collaborateurListe->setColaborateurId($this);
         }
 
         return $this;
     }
 
-    public function removeListe(Liste $liste): static
+    public function removeCollaborateurListe(CollaborateurListe $collaborateurListe): static
     {
-        if ($this->listes->removeElement($liste)) {
+        if ($this->collaborateurListes->removeElement($collaborateurListe)) {
             // set the owning side to null (unless already changed)
-            if ($liste->getUtilisateurId() === $this) {
-                $liste->setUtilisateurId(null);
+            if ($collaborateurListe->getColaborateurId() === $this) {
+                $collaborateurListe->setColaborateurId(null);
             }
         }
 

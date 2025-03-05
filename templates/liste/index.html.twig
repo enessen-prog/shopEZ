@@ -10,7 +10,7 @@
             <tr>
                 <th>Id</th>
                 <th>Nom</th>
-                <th>DateCreation</th>
+                <th>Date_creation</th>
                 <th>actions</th>
             </tr>
         </thead>
@@ -19,7 +19,7 @@
             <tr>
                 <td>{{ liste.id }}</td>
                 <td>{{ liste.nom }}</td>
-                <td>{{ liste.DateCreation ? liste.DateCreation|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ liste.dateCreation ? liste.dateCreation|date('Y-m-d H:i:s') : '' }}</td>
                 <td>
                     <a href="{{ path('app_liste_show', {'id': liste.id}) }}">show</a>
                     <a href="{{ path('app_liste_edit', {'id': liste.id}) }}">edit</a>

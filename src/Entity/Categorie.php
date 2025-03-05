@@ -15,13 +15,13 @@ class Categorie
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
     /**
      * @var Collection<int, Article>
      */
-    #[ORM\ManyToMany(targetEntity: Article::class, mappedBy: 'categorie_id')]
+    #[ORM\ManyToMany(targetEntity: Article::class, inversedBy: 'categories')]
     private Collection $articles;
 
     public function __construct()
@@ -46,7 +46,7 @@ class Categorie
         return $this->nom;
     }
 
-    public function setNom(?string $nom): static
+    public function setNom(string $nom): static
     {
         $this->nom = $nom;
 
@@ -65,7 +65,6 @@ class Categorie
     {
         if (!$this->articles->contains($article)) {
             $this->articles->add($article);
-            $article->addCategorieId($this);
         }
 
         return $this;
@@ -73,9 +72,7 @@ class Categorie
 
     public function removeArticle(Article $article): static
     {
-        if ($this->articles->removeElement($article)) {
-            $article->removeCategorieId($this);
-        }
+        $this->articles->removeElement($article);
 
         return $this;
     }

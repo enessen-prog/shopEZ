@@ -15,35 +15,28 @@ class Article
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
     #[ORM\Column(length: 255)]
     private ?string $image_url = null;
 
     /**
+     * @var Collection<int, ArticleMagasin>
+     */
+    #[ORM\OneToMany(targetEntity: ArticleMagasin::class, mappedBy: 'article_id')]
+    private Collection $articleMagasins;
+
+    /**
      * @var Collection<int, Categorie>
      */
-    #[ORM\ManyToMany(targetEntity: Categorie::class, inversedBy: 'articles')]
-    private Collection $categorie_id;
-
-    /**
-     * @var Collection<int, Magasin>
-     */
-    #[ORM\ManyToMany(targetEntity: Magasin::class, inversedBy: 'articles')]
-    private Collection $id_magasin;
-
-    /**
-     * @var Collection<int, Liste>
-     */
-    #[ORM\ManyToMany(targetEntity: Liste::class, mappedBy: 'article_id')]
-    private Collection $listes;
+    #[ORM\ManyToMany(targetEntity: Categorie::class, mappedBy: 'articles')]
+    private Collection $categories;
 
     public function __construct()
     {
-        $this->categorie_id = new ArrayCollection();
-        $this->id_magasin = new ArrayCollection();
-        $this->listes = new ArrayCollection();
+        $this->articleMagasins = new ArrayCollection();
+        $this->categories = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -63,7 +56,7 @@ class Article
         return $this->nom;
     }
 
-    public function setNom(?string $nom): static
+    public function setNom(string $nom): static
     {
         $this->nom = $nom;
 
@@ -83,75 +76,57 @@ class Article
     }
 
     /**
+     * @return Collection<int, ArticleMagasin>
+     */
+    public function getArticleMagasins(): Collection
+    {
+        return $this->articleMagasins;
+    }
+
+    public function addArticleMagasin(ArticleMagasin $articleMagasin): static
+    {
+        if (!$this->articleMagasins->contains($articleMagasin)) {
+            $this->articleMagasins->add($articleMagasin);
+            $articleMagasin->setArticleId($this);
+        }
+
+        return $this;
+    }
+
+    public function removeArticleMagasin(ArticleMagasin $articleMagasin): static
+    {
+        if ($this->articleMagasins->removeElement($articleMagasin)) {
+            // set the owning side to null (unless already changed)
+            if ($articleMagasin->getArticleId() === $this) {
+                $articleMagasin->setArticleId(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
      * @return Collection<int, Categorie>
      */
-    public function getCategorieId(): Collection
+    public function getCategories(): Collection
     {
-        return $this->categorie_id;
+        return $this->categories;
     }
 
-    public function addCategorieId(Categorie $categorieId): static
+    public function addCategory(Categorie $category): static
     {
-        if (!$this->categorie_id->contains($categorieId)) {
-            $this->categorie_id->add($categorieId);
+        if (!$this->categories->contains($category)) {
+            $this->categories->add($category);
+            $category->addArticle($this);
         }
 
         return $this;
     }
 
-    public function removeCategorieId(Categorie $categorieId): static
+    public function removeCategory(Categorie $category): static
     {
-        $this->categorie_id->removeElement($categorieId);
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Magasin>
-     */
-    public function getIdMagasin(): Collection
-    {
-        return $this->id_magasin;
-    }
-
-    public function addIdMagasin(Magasin $idMagasin): static
-    {
-        if (!$this->id_magasin->contains($idMagasin)) {
-            $this->id_magasin->add($idMagasin);
-        }
-
-        return $this;
-    }
-
-    public function removeIdMagasin(Magasin $idMagasin): static
-    {
-        $this->id_magasin->removeElement($idMagasin);
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Liste>
-     */
-    public function getListes(): Collection
-    {
-        return $this->listes;
-    }
-
-    public function addListe(Liste $liste): static
-    {
-        if (!$this->listes->contains($liste)) {
-            $this->listes->add($liste);
-            $liste->addArticleId($this);
-        }
-
-        return $this;
-    }
-
-    public function removeListe(Liste $liste): static
-    {
-        if ($this->listes->removeElement($liste)) {
-            $liste->removeArticleId($this);
+        if ($this->categories->removeElement($category)) {
+            $category->removeArticle($this);
         }
 
         return $this;

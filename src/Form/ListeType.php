@@ -2,10 +2,7 @@
 
 namespace App\Form;
 
-use App\Entity\Article;
 use App\Entity\Liste;
-use App\Entity\utilisateur;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -16,17 +13,8 @@ class ListeType extends AbstractType
     {
         $builder
             ->add('nom')
-            ->add('DateCreation', null, [
+            ->add('date_creation', null, [
                 'widget' => 'single_text',
-            ])
-            ->add('utilisateur_id', EntityType::class, [
-                'class' => utilisateur::class,
-                'choice_label' => 'id',
-            ])
-            ->add('article_id', EntityType::class, [
-                'class' => Article::class,
-                'choice_label' => 'id',
-                'multiple' => true,
             ])
         ;
     }

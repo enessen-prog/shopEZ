@@ -15,18 +15,18 @@ class Magasin
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
     /**
-     * @var Collection<int, Article>
+     * @var Collection<int, ArticleMagasin>
      */
-    #[ORM\ManyToMany(targetEntity: Article::class, mappedBy: 'id_magasin')]
-    private Collection $articles;
+    #[ORM\OneToMany(targetEntity: ArticleMagasin::class, mappedBy: 'magasin_id')]
+    private Collection $articleMagasins;
 
     public function __construct()
     {
-        $this->articles = new ArrayCollection();
+        $this->articleMagasins = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -46,7 +46,7 @@ class Magasin
         return $this->nom;
     }
 
-    public function setNom(?string $nom): static
+    public function setNom(string $nom): static
     {
         $this->nom = $nom;
 
@@ -54,27 +54,30 @@ class Magasin
     }
 
     /**
-     * @return Collection<int, Article>
+     * @return Collection<int, ArticleMagasin>
      */
-    public function getArticles(): Collection
+    public function getArticleMagasins(): Collection
     {
-        return $this->articles;
+        return $this->articleMagasins;
     }
 
-    public function addArticle(Article $article): static
+    public function addArticleMagasin(ArticleMagasin $articleMagasin): static
     {
-        if (!$this->articles->contains($article)) {
-            $this->articles->add($article);
-            $article->addIdMagasin($this);
+        if (!$this->articleMagasins->contains($articleMagasin)) {
+            $this->articleMagasins->add($articleMagasin);
+            $articleMagasin->setMagasinId($this);
         }
 
         return $this;
     }
 
-    public function removeArticle(Article $article): static
+    public function removeArticleMagasin(ArticleMagasin $articleMagasin): static
     {
-        if ($this->articles->removeElement($article)) {
-            $article->removeIdMagasin($this);
+        if ($this->articleMagasins->removeElement($articleMagasin)) {
+            // set the owning side to null (unless already changed)
+            if ($articleMagasin->getMagasinId() === $this) {
+                $articleMagasin->setMagasinId(null);
+            }
         }
 
         return $this;
