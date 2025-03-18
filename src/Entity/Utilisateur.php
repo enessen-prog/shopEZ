@@ -3,60 +3,37 @@
 namespace App\Entity;
 
 use App\Repository\UtilisateurRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
-class Utilisateur
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $pseudo = null;
-
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 180)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $mot_de_passe = null;
+    /**
+     * @var list<string> The user roles
+     */
+    #[ORM\Column]
+    private array $roles = [];
 
     /**
-     * @var Collection<int, CollaborateurListe>
+     * @var string The hashed password
      */
-    #[ORM\OneToMany(targetEntity: CollaborateurListe::class, mappedBy: 'colaborateur_id')]
-    private Collection $collaborateurListes;
-
-    public function __construct()
-    {
-        $this->collaborateurListes = new ArrayCollection();
-    }
+    #[ORM\Column]
+    private ?string $password = null;
 
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function setId(int $id): static
-    {
-        $this->id = $id;
-
-        return $this;
-    }
-
-    public function getPseudo(): ?string
-    {
-        return $this->pseudo;
-    }
-
-    public function setPseudo(string $pseudo): static
-    {
-        $this->pseudo = $pseudo;
-
-        return $this;
     }
 
     public function getEmail(): ?string
@@ -71,45 +48,61 @@ class Utilisateur
         return $this;
     }
 
-    public function getMotDePasse(): ?string
+    /**
+     * A visual identifier that represents this user.
+     *
+     * @see UserInterface
+     */
+    public function getUserIdentifier(): string
     {
-        return $this->mot_de_passe;
+        return (string) $this->email;
     }
 
-    public function setMotDePasse(string $mot_de_passe): static
+    /**
+     * @see UserInterface
+     *
+     * @return list<string>
+     */
+    public function getRoles(): array
     {
-        $this->mot_de_passe = $mot_de_passe;
+        $roles = $this->roles;
+        // guarantee every user at least has ROLE_USER
+        $roles[] = 'ROLE_USER';
+
+        return array_unique($roles);
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
 
         return $this;
     }
 
     /**
-     * @return Collection<int, CollaborateurListe>
+     * @see PasswordAuthenticatedUserInterface
      */
-    public function getCollaborateurListes(): Collection
+    public function getPassword(): ?string
     {
-        return $this->collaborateurListes;
+        return $this->password;
     }
 
-    public function addCollaborateurListe(CollaborateurListe $collaborateurListe): static
+    public function setPassword(string $password): static
     {
-        if (!$this->collaborateurListes->contains($collaborateurListe)) {
-            $this->collaborateurListes->add($collaborateurListe);
-            $collaborateurListe->setColaborateurId($this);
-        }
+        $this->password = $password;
 
         return $this;
     }
 
-    public function removeCollaborateurListe(CollaborateurListe $collaborateurListe): static
+    /**
+     * @see UserInterface
+     */
+    public function eraseCredentials(): void
     {
-        if ($this->collaborateurListes->removeElement($collaborateurListe)) {
-            // set the owning side to null (unless already changed)
-            if ($collaborateurListe->getColaborateurId() === $this) {
-                $collaborateurListe->setColaborateurId(null);
-            }
-        }
-
-        return $this;
+        // If you store any temporary, sensitive data on the user, clear it here
+        // $this->plainPassword = null;
     }
 }
