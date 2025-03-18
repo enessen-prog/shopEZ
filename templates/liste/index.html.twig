@@ -3,7 +3,16 @@
 {% block title %}Liste index{% endblock %}
 
 {% block body %}
-    <h1>Liste index</h1>
+    <h1>Liste des listes</h1>
+
+    <h2>Ajouter une nouvelle liste</h2>
+
+    {{ form_start(form) }}
+    {{ form_row(form.nom) }}
+    <button type="submit">Ajouter la liste</button>
+    {{ form_end(form) }}
+
+    <h2>Liste des listes existantes</h2>
 
     <table class="table">
         <thead>
@@ -21,8 +30,20 @@
                 <td>{{ liste.nom }}</td>
                 <td>{{ liste.dateCreation ? liste.dateCreation|date('Y-m-d H:i:s') : '' }}</td>
                 <td>
+                    {% set articles = liste.listeArticles|slice(0, 3) %}
+                    {% if articles is empty %}
+                        <em>Aucun article</em>
+                    {% else %}
+                        <ul>
+                            {% for listeArticle in articles %}
+                                <li>{{ listeArticle.listeArticleMagasin.article.nom }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                <td>
                     <a href="{{ path('app_liste_show', {'id': liste.id}) }}">show</a>
                     <a href="{{ path('app_liste_edit', {'id': liste.id}) }}">edit</a>
+                    {{ include('liste/_delete_form.html.twig') }}
                 </td>
             </tr>
         {% else %}

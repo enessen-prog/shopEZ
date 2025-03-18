@@ -38,6 +38,7 @@ class Liste
     {
         $this->listeArticles = new ArrayCollection();
         $this->collaborateurListes = new ArrayCollection();
+        $this->date_creation = new \DateTime();
     }
 
     public function getId(): ?int

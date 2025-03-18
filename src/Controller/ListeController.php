@@ -7,6 +7,7 @@ use App\Form\ListeType;
 use App\Repository\ListeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,10 +15,24 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/liste')]
 final class ListeController extends AbstractController
 {
-    #[Route(name: 'app_liste_index', methods: ['GET'])]
-    public function index(ListeRepository $listeRepository): Response
+    #[Route(name: 'app_liste_index', methods: ['GET', 'POST'])]
+    public function index(Request $request, ListeRepository $listeRepository, EntityManagerInterface $entityManager): Response
     {
+        $liste = new Liste();
+        $form = $this->createForm(ListeType::class, $liste, [
+            'include_articles' => false, // On passe une option pour indiquer qu'on ne veut pas les articles ici
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($liste);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_liste_edit', ['id' => $liste->getId()]);
+        }
+
         return $this->render('liste/index.html.twig', [
+            'form' => $form->createView(),
             'listes' => $listeRepository->findAll(),
         ]);
     }
@@ -57,6 +72,7 @@ final class ListeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
             $entityManager->flush();
 
             return $this->redirectToRoute('app_liste_index', [], Response::HTTP_SEE_OTHER);
@@ -78,4 +94,7 @@ final class ListeController extends AbstractController
 
         return $this->redirectToRoute('app_liste_index', [], Response::HTTP_SEE_OTHER);
     }
+
+
+
 }

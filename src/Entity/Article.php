@@ -30,7 +30,8 @@ class Article
     /**
      * @var Collection<int, Categorie>
      */
-    #[ORM\ManyToMany(targetEntity: Categorie::class, mappedBy: 'articles')]
+    #[ORM\ManyToMany(targetEntity: Categorie::class, inversedBy: 'articles')]
+    #[ORM\JoinTable(name: 'categorie_article')]
     private Collection $categories;
 
     public function __construct()

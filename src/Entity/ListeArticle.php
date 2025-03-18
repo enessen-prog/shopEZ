@@ -14,7 +14,7 @@ class ListeArticle
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'listeArticles')]
-    private ?liste $liste_id = null;
+    private ?Liste $liste_id = null;
 
     #[ORM\ManyToOne(inversedBy: 'listeArticles')]
     private ?ArticleMagasin $liste_article_magasin = null;
