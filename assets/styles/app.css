@@ -1,3 +1,72 @@
+*{
+    box-sizing: border-box;
+    text-decoration: none;
+}
+
 body {
-    background-color: skyblue;
+    background-color: lightgray;
+}
+
+.containerLogin{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.formLogin{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 30px;
+    background-color: #7452FF;
+    width: 40%;
+    border-radius: 15px;
+}
+
+.formLogin input{
+    background-color: #C6B8FF;
+    border: none;
+    height: 40px;
+    outline: none;
+    border-radius: 10px;
+    text-indent: 10px;
+    width: 100%;
+}
+
+.formLogin h1{
+    color: white;
+}
+
+.formLogin p{
+    color: white;
+    font-weight: bold;
+}
+
+.formLogin p a{
+    font-weight: normal;
+}
+
+.formLogin a{
+    color: white;
+    text-decoration: none;
+}
+
+.formLogin a:hover{
+    text-decoration: underline;
+}
+
+
+.formLogin input::placeholder{
+    color: black;
+}
+
+.formLogin button{
+    background-color: #FF00FF;
+    border: none;
+    height: 40px;
+    color: white;
+    border-radius: 30px;
+    width: 50%;
 }
