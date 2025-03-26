@@ -7,6 +7,13 @@ body {
     background-color: lightgray;
 }
 
+
+/*#############################################################*/
+/*#############################################################*/
+/*################### PARTIE CONNEXION ########################*/
+/*#############################################################*/
+/*#############################################################*/
+
 .containerLogin{
     display: flex;
     align-items: center;
@@ -63,6 +70,91 @@ body {
 }
 
 .formLogin button{
+    background-color: #FF00FF;
+    border: none;
+    height: 40px;
+    color: white;
+    border-radius: 30px;
+    width: 50%;
+}
+
+/*#############################################################*/
+/*#############################################################*/
+/*#############################################################*/
+/*#############################################################*/
+/*#############################################################*/
+/*#############################################################*/
+
+
+
+
+/*#############################################################*/
+/*#############################################################*/
+/*################### PARTIE INSCRIPTION ######################*/
+/*#############################################################*/
+/*#############################################################*/
+
+
+.containerRegister{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.formRegister{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 30px;
+    background-color: #7452FF;
+    width: 40%;
+    border-radius: 15px;
+}
+
+.formRegister input{
+    background-color: #C6B8FF;
+    border: none;
+    height: 40px;
+    outline: none;
+    border-radius: 10px;
+    text-indent: 10px;
+    width: 100%;
+}
+
+.formRegister h1{
+    color: white;
+}
+
+.mb-3{
+    margin-bottom: 0 !important;
+}
+
+.formRegister p{
+    color: white;
+    font-weight: bold;
+}
+
+.formRegister p a{
+    font-weight: normal;
+}
+
+.formRegister a{
+    color: white;
+    text-decoration: none;
+}
+
+.formRegister a:hover{
+    text-decoration: underline;
+}
+
+
+.formRegister input::placeholder{
+    color: black;
+}
+
+.formRegister button{
     background-color: #FF00FF;
     border: none;
     height: 40px;

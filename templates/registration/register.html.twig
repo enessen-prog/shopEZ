@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ShopEZ - Inscription{% endblock %}
+
+{% block body %}
+    <div class="containerRegister">
+        {{ form_start(registrationForm, {'attr': {'class': 'formRegister'}}) }}
+
+        <h1>Inscription</h1>
+
+        {{ form_widget(registrationForm.email, {
+            'label': false,
+            'attr': {'placeholder': 'Email'}
+        }) }}
+
+        {{ form_widget(registrationForm.plainPassword, {
+            'label': false,
+            'attr': {'placeholder': 'Mot de passe'}
+        }) }}
+        <button type="submit">S’inscrire</button>
+        {{ form_end(registrationForm) }}
+    </div>
+{% endblock %}
