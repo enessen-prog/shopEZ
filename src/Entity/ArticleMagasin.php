@@ -30,6 +30,7 @@ class ArticleMagasin
     #[ORM\OneToMany(targetEntity: ListeArticle::class, mappedBy: 'liste_article_magasin')]
     private Collection $listeArticles;
 
+
     public function __construct()
     {
         $this->listeArticles = new ArrayCollection();
@@ -105,4 +106,6 @@ class ArticleMagasin
 
         return $this;
     }
+
+
 }

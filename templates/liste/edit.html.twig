@@ -1,13 +1,94 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Liste{% endblock %}
+{% block title %}Modifier la liste{% endblock %}
 
 {% block body %}
-    <h1>Edit Liste</h1>
+    <div class="shopping-list">
+        <h1>Modifier la liste : {{ liste.nom }}</h1>
 
-    {{ include('liste/_form.html.twig', {'button_label': 'Update'}) }}
+        {# Formulaire principal Symfony pour modifier la liste #}
+        {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary">Sauvegarder</button>
+        {{ form_end(form) }}
 
-    <a href="{{ path('app_liste_index') }}">back to list</a>
+        <a href="{{ path('app_liste_index') }}" class="btn btn-secondary">Retour</a>
 
-    {{ include('liste/_delete_form.html.twig') }}
+        {# Formulaire pour supprimer la liste #}
+        {{ include('liste/_delete_form.html.twig') }}
+
+        <h2>Articles dans cette liste :</h2>
+
+        {# Formulaire pour mettre à jour uniquement quantité et statut acheté #}
+        <form method="POST" action="{{ path('app_liste_update', {'id': liste.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('edit_list') }}">
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Article</th>
+                    <th>Prix</th>
+                    <th>Quantité</th>
+                    <th>Acheté</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for listeArticle in liste.listeArticles %}
+                    <tr>
+                        <td>
+                            <input type="hidden" name="articles[{{ listeArticle.id }}][articleMagasinId]"
+                                   value="{{ listeArticle.listeArticleMagasin.id }}">
+                            {{ listeArticle.listeArticleMagasin.articleId.nom }}
+                        </td>
+                        <td>{{ listeArticle.listeArticleMagasin.prix }} €</td>
+                        <td>
+                            <input
+                                    type="number"
+                                    name="articles[{{ listeArticle.id }}][quantite]"
+                                    value="{{ listeArticle.quantite }}"
+                                    min="0"
+                            >
+                        </td>
+                        <td>
+                            <input
+                                    type="checkbox"
+                                    name="articles[{{ listeArticle.id }}][achete]"
+                                    {{ listeArticle.achete ? 'checked' : '' }}
+                            >
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">Aucun article dans cette liste.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="actions" style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">Mettre à jour les articles</button>
+            </div>
+        </form>
+    </div>
+
+    <style>
+        .shopping-list {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .shopping-list table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .shopping-list th,
+        .shopping-list td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .shopping-list input[type="number"] {
+            width: 60px;
+        }
+    </style>
 {% endblock %}

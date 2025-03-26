@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Liste;
+use App\Entity\ListeArticle;
+use App\Form\AjoutArticleType;
 use App\Form\ListeType;
 use App\Repository\ListeRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,9 +21,7 @@ final class ListeController extends AbstractController
     public function index(Request $request, ListeRepository $listeRepository, EntityManagerInterface $entityManager): Response
     {
         $liste = new Liste();
-        $form = $this->createForm(ListeType::class, $liste, [
-            'include_articles' => false, // On passe une option pour indiquer qu'on ne veut pas les articles ici
-        ]);
+        $form = $this->createForm(AjoutArticleType::class, $liste);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -72,6 +72,23 @@ final class ListeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // 🔹 Récupérer les articles sélectionnés
+            $articlesSelectionnes = $form->get('listeArticles')->getData();
+
+            // 🔹 Vider les articles actuels pour éviter les doublons
+            foreach ($liste->getListeArticles() as $listeArticle) {
+                $entityManager->remove($listeArticle);
+            }
+
+            // 🔹 Ajouter les nouveaux articles sélectionnés avec la quantité et l'état acheté
+            foreach ($articlesSelectionnes as $articleMagasin) {
+
+                // Créer une nouvelle entité ListeArticle pour chaque article
+                $listeArticle = new ListeArticle();
+                $listeArticle->setListeId($liste); // Associer la liste
+                $listeArticle->setListeArticleMagasin($articleMagasin); // Associer l'article
+                $entityManager->persist($listeArticle);
+            }
 
             $entityManager->flush();
 
@@ -80,9 +97,44 @@ final class ListeController extends AbstractController
 
         return $this->render('liste/edit.html.twig', [
             'liste' => $liste,
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
+    #[Route('/{id}/update', name: 'app_liste_update', methods: ['POST'])]
+    public function update(Request $request, Liste $liste, EntityManagerInterface $entityManager): Response
+    {
+        // Vérification du token CSRF
+        if (!$this->isCsrfTokenValid('edit_list', $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token');
+        }
+
+        // Récupérer les articles du formulaire
+        $articlesData = $request->request->all()['articles'] ?? [];
+
+        // Mise à jour des articles existants (sans les supprimer)
+        foreach ($liste->getListeArticles() as $listeArticle) {
+            $articleId = $listeArticle->getId();
+
+            if (isset($articlesData[$articleId])) {
+                $articleData = $articlesData[$articleId];
+
+                // Mettre à jour la quantité
+                $listeArticle->setQuantite((int)$articleData['quantite']);
+
+                // Mettre à jour le statut "acheté"
+                $listeArticle->setAchete(isset($articleData['achete']));
+            }
+        }
+
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Liste mise à jour avec succès');
+
+        return $this->redirectToRoute('app_liste_index');
+    }
+
+
+
 
     #[Route('/{id}', name: 'app_liste_delete', methods: ['POST'])]
     public function delete(Request $request, Liste $liste, EntityManagerInterface $entityManager): Response

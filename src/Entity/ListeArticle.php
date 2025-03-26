@@ -19,6 +19,12 @@ class ListeArticle
     #[ORM\ManyToOne(inversedBy: 'listeArticles')]
     private ?ArticleMagasin $liste_article_magasin = null;
 
+    #[ORM\Column]
+    private ?int $quantite = 1;
+
+    #[ORM\Column]
+    private ?bool $achete = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -44,6 +50,30 @@ class ListeArticle
     public function setListeArticleMagasin(?ArticleMagasin $liste_article_magasin): static
     {
         $this->liste_article_magasin = $liste_article_magasin;
+
+        return $this;
+    }
+
+    public function getQuantite(): ?int
+    {
+        return $this->quantite;
+    }
+
+    public function setQuantite(int $quantite): static
+    {
+        $this->quantite = $quantite;
+
+        return $this;
+    }
+
+    public function isAchete(): ?bool
+    {
+        return $this->achete;
+    }
+
+    public function setAchete(bool $achete): static
+    {
+        $this->achete = $achete;
 
         return $this;
     }

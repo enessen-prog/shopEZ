@@ -85,6 +85,7 @@ class Liste
         return $this->listeArticles;
     }
 
+
     public function addListeArticle(ListeArticle $listeArticle): static
     {
         if (!$this->listeArticles->contains($listeArticle)) {

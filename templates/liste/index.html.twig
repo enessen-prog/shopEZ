@@ -16,12 +16,13 @@
 
     <table class="table">
         <thead>
-            <tr>
-                <th>Id</th>
-                <th>Nom</th>
-                <th>Date_creation</th>
-                <th>actions</th>
-            </tr>
+        <tr>
+            <th>Id</th>
+            <th>Nom</th>
+            <th>Date de création</th>
+            <th>Articles</th>
+            <th>Actions</th>
+        </tr>
         </thead>
         <tbody>
         {% for liste in listes %}
@@ -36,10 +37,23 @@
                     {% else %}
                         <ul>
                             {% for listeArticle in articles %}
-                                <li>{{ listeArticle.listeArticleMagasin.article.nom }}</li>
+                                <li>
+                                    {{ listeArticle.getListeArticleMagasin().getArticleId().getNom() }} -
+                                    {{ listeArticle.getListeArticleMagasin().getMagasinId().getNom() }} -
+                                    {{ listeArticle.getListeArticleMagasin().getPrix() }}€ -
+                                    Quantité: {{ listeArticle.quantite }} -
+                                    {% if listeArticle.achete %}
+                                        <span style="color: green;">Acheté</span>
+                                    {% else %}
+                                        <span style="color: red;">Non acheté</span>
+                                    {% endif %}
+                                </li>
+                            {% else %}
+                                <li>Aucun article dans cette liste.</li>
                             {% endfor %}
                         </ul>
                     {% endif %}
+                </td>
                 <td>
                     <a href="{{ path('app_liste_show', {'id': liste.id}) }}">show</a>
                     <a href="{{ path('app_liste_edit', {'id': liste.id}) }}">edit</a>
@@ -48,11 +62,11 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="4">no records found</td>
+                <td colspan="5">Aucun enregistrement trouvé</td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
 
-    <a href="{{ path('app_liste_new') }}">Create new</a>
+    <a href="{{ path('app_liste_new') }}">Créer une nouvelle liste</a>
 {% endblock %}
