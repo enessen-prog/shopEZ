@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\CollaborateurListe;
+use App\Entity\Utilisateur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -15,6 +16,10 @@ class CollaborateurListeRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, CollaborateurListe::class);
     }
+
+
+
+
 
     //    /**
     //     * @return CollaborateurListe[] Returns an array of CollaborateurListe objects

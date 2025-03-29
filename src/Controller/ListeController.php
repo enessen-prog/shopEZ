@@ -2,11 +2,15 @@
 
 namespace App\Controller;
 
+use App\Entity\CollaborateurListe;
 use App\Entity\Liste;
 use App\Entity\ListeArticle;
 use App\Form\AjoutArticleType;
 use App\Form\ListeType;
+use App\Repository\CollaborateurListeRepository;
+use App\Repository\ListeArticleRepository;
 use App\Repository\ListeRepository;
+use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,22 +22,97 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ListeController extends AbstractController
 {
     #[Route(name: 'app_liste_index', methods: ['GET', 'POST'])]
-    public function index(Request $request, ListeRepository $listeRepository, EntityManagerInterface $entityManager): Response
+    public function index(Request $request, ListeRepository $listeRepository, EntityManagerInterface $entityManager, ListeArticleRepository $listeArticleRepo, UtilisateurRepository $utilisateurRepository, CollaborateurListeRepository $collaborateurListeRepository): Response
     {
+        //user connecté
+        $createur = $this->getUser();
+        if (!$createur) {
+            throw $this->createAccessDeniedException('Vous devez être connecté pour effectuer cette action.');
+        }
         $liste = new Liste();
+
+        $listes = $listeRepository->findAllByCollaborateur($createur);
+
         $form = $this->createForm(AjoutArticleType::class, $liste);
         $form->handleRequest($request);
+        // Récupérer tous les utilisateurs pour les afficher dans le select
+        $utilisateurs = $utilisateurRepository->findAllExceptCurrentUser($createur->getId());
+
+        // **1. Récupérer les statistiques via le Repository**
+
+        $totalDepenses = $listeArticleRepo->getTotalDepenses();
+        $depensesParCategorie = $listeArticleRepo->getDepensesParCategorie();
+        $articlePlusConsommeData = $listeArticleRepo->getArticleLePlusConsomme();
+        $magasinPlusDepensierData = $listeArticleRepo->getMagasinLePlusDepensier();
+
+        // $articlePlusConsommeData contient par ex. ['article' => 'Pain', 'occurrences' => 5]
+        // $magasinPlusDepensierData contient par ex. ['magasin' => 'Carrefour', 'total' => 300]
+
+        // On peut extraire les valeurs utiles ou les passer telles quelles à la vue
+        $articleLePlusConsomme = $articlePlusConsommeData['article'] ?? null;
+        $nbFoisArticle = $articlePlusConsommeData['total_quantity'] ?? 0;
+        $magasinPlusDepenseNom = $magasinPlusDepensierData['magasin'] ?? null;
+        $totalDepenseMagasin = $magasinPlusDepensierData['total'] ?? 0;
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Persister la liste
             $entityManager->persist($liste);
             $entityManager->flush();
 
+            // Récupérer les collaborateurs sélectionnés
+            $collaborateurIds = $request->request->all('collaborateurs');
+
+            $collaboration = new CollaborateurListe();
+            $collaboration->setListeId($liste);
+            $collaboration->setColaborateurId($createur);
+            $collaboration->setRole('createur');
+            $entityManager->persist($collaboration);
+
+            foreach ($collaborateurIds as $collaborateurId) {
+
+                if ($collaborateurId != $createur->getId()) {
+                    $collaborateur = $utilisateurRepository->find($collaborateurId); // On récupère l'objet
+
+                    if ($collaborateur) {
+                        $collaboration = new CollaborateurListe();
+                        $collaboration->setListeId($liste);  // On passe l'objet complet
+                        $collaboration->setColaborateurId($collaborateur);  // On passe l'objet complet
+                        $collaboration->setRole('collaborateur');
+                        $entityManager->persist($collaboration);
+                    }
+                }
+            }
+
+            // Sauvegarder en base
+            $entityManager->flush();
+
+
+            // Redirection vers l'édition de la liste
             return $this->redirectToRoute('app_liste_edit', ['id' => $liste->getId()]);
         }
 
+        $entityManager->flush();
+
+
+        // Récupération des listes existantes, et traitement du formulaire d'ajout de liste...
+        // (supposons que cela soit déjà implémenté)
+
+
+
         return $this->render('liste/index.html.twig', [
             'form' => $form->createView(),
-            'listes' => $listeRepository->findAll(),
+            'listes' => $listes, // listes de courses existantes
+
+            // nouvelles variables pour les statistiques :
+            'totalDepenses'         => $totalDepenses,
+            'depensesParCategorie'  => $depensesParCategorie,
+            'articleLePlusConsomme' => $articleLePlusConsomme,
+            'nbFoisArticle'         => $nbFoisArticle,
+            'magasinPlusDepenseNom' => $magasinPlusDepenseNom,
+            'totalDepenseMagasin'   => $totalDepenseMagasin,
+
+            'utilisateurs' => $utilisateurs //Listes de tous les utilisateurs
+
         ]);
     }
 
@@ -137,11 +216,27 @@ final class ListeController extends AbstractController
 
 
     #[Route('/{id}', name: 'app_liste_delete', methods: ['POST'])]
-    public function delete(Request $request, Liste $liste, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, Liste $liste, EntityManagerInterface $entityManager,CollaborateurListeRepository $collaborateurListeRepository,ListeArticleRepository $listeArticleRepository): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$liste->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete'.$liste->getId(), $request->request->get('_token'))) {
+
+            // 1. Supprimer les collaborations liées
+            $collaborations = $collaborateurListeRepository->findBy(['liste_id' => $liste]);
+            foreach ($collaborations as $collaboration) {
+                $entityManager->remove($collaboration);
+            }
+
+            // 2. Supprimer les articles liés à cette liste
+            $articles = $listeArticleRepository->findBy(['liste_id' => $liste]);
+            foreach ($articles as $article) {
+                $entityManager->remove($article);
+            }
+
+            // 3. Supprimer la liste elle-même
             $entityManager->remove($liste);
             $entityManager->flush();
+
+            $this->addFlash('success', 'La liste et ses éléments associés ont été supprimés avec succès.');
         }
 
         return $this->redirectToRoute('app_liste_index', [], Response::HTTP_SEE_OTHER);

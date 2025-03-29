@@ -33,6 +33,26 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * Récupère tous les utilisateurs sauf l'utilisateur actuellement connecté.
+     *
+     * Cette méthode utilise le QueryBuilder pour récupérer les utilisateurs en excluant
+     * celui dont l'ID est spécifié en paramètre. Les résultats sont triés par pseudo.
+     *
+     * @param int $currentUserId ID de l'utilisateur connecté à exclure.
+     * @return Utilisateur[] Tableau d'objets Utilisateur (sans l'utilisateur connecté).
+     */
+    public function findAllExceptCurrentUser(int $currentUserId): array
+    {
+        return $this->createQueryBuilder('u')
+            ->select('u.id, u.pseudo') // Sélectionner uniquement l'ID et le pseudo
+            ->where('u.id != :currentUserId') // Exclure l'utilisateur connecté
+            ->setParameter('currentUserId', $currentUserId)
+            ->orderBy('u.pseudo', 'ASC') // Tri par pseudo alphabétique
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return Utilisateur[] Returns an array of Utilisateur objects
     //     */

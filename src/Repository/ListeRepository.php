@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Liste;
+use App\Entity\Utilisateur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -30,6 +31,23 @@ class ListeRepository extends ServiceEntityRepository
                 ->getResult()
             ;
         }
+
+    /**
+     * Récupère toutes les listes où l'utilisateur est collaborateur ou créateur.
+     *
+     * @param Utilisateur $user L'utilisateur connecté.
+     * @return array Liste[] Un tableau contenant les listes associées à cet utilisateur.
+     */
+    public function findAllByCollaborateur(Utilisateur $user): array
+    {
+        return $this->createQueryBuilder('l') // 'l' = entité Liste
+        ->join('l.collaborateurListes', 'cl') // 'cl' = jointure avec CollaborateurListe
+        ->where('cl.colaborateur_id = :user')
+            ->setParameter('user', $user)
+            ->orderBy('l.date_creation', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 
         public function findOneBySomeField($value): ?Liste
         {

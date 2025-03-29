@@ -29,6 +29,16 @@
                         {{ form_label(form.nom) }}
                         {{ form_widget(form.nom, {'attr': {'class': 'form-control'}}) }}
                     </div>
+                    <!-- Sélection des collaborateurs -->
+                    <div class="mb-3">
+                        <label for="collaborateurSelect" class="form-label">Collaborateurs</label>
+                        <select id="collaborateurSelect" name="collaborateurs[]" class="form-select" multiple>
+                            {% for utilisateur in utilisateurs %}
+                                <option value="{{ utilisateur.id }}">{{ utilisateur.pseudo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
                     <button type="submit" class="btn btn-success">Ajouter</button>
                     {{ form_end(form) }}
                 </div>
@@ -66,4 +76,71 @@
             {% endfor %}
         </div>
     </div>
+    <!-- Section Statistiques -->
+    <h2>Statistiques globales</h2>
+    <ul>
+        <li>Total des dépenses : **{{ totalDepenses }}** €</li>
+        <li>Article le plus consommé : **{{ articleLePlusConsomme }}** ({{ nbFoisArticle }} fois)</li>
+        <li>Magasin le plus dépensier : **{{ magasinPlusDepenseNom }}** ({{ totalDepenseMagasin }} €)</li>
+    </ul>
+
+    <h3>Répartition des dépenses par catégorie</h3>
+    <ul>
+        {% for catStat in depensesParCategorie %}
+            <li>{{ catStat.categorie }} : {{ catStat.total }} €</li>
+        {% endfor %}
+    </ul>
+    <!-- Répartition des dépenses par catégorie en graphique -->
+    <canvas id="chartCategories" width="400" height="400"></canvas>
+
+    <!-- Inclusion de Chart.js depuis un CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Préparation des données en JavaScript à partir des variables Twig
+
+        // 1. Récupérer les labels (catégories) et les valeurs (totaux) depuis Twig
+        var categoriesLabels = [
+            {% for item in depensesParCategorie %}
+            "{{ item.categorie }}"{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        ];
+        var categoriesData = [
+            {% for item in depensesParCategorie %}
+            {{ item.total }}+1{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        ];
+
+        // 2. Configuration du graphique Chart.js
+        var ctx = document.getElementById('chartCategories').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',  // type de graphique : camembert
+            data: {
+                labels: categoriesLabels,
+                datasets: [{
+                    data: categoriesData,
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
+                    ] // couleurs pour chaque segment (autant de couleurs que de catégories)
+                }]
+            },
+            options: {
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Dépenses par catégorie'
+
+                    }
+                }
+            }
+        });
+    </script>
+
+    <style>
+        #chartCategories {
+            width: 1000px !important;
+            height: 1000px !important;
+        }
+    </style>
+
 {% endblock %}
