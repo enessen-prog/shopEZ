@@ -6,7 +6,7 @@ use App\Repository\ListeArticleRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ListeArticleRepository::class)]
-class ListeArticle
+class  ListeArticle
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

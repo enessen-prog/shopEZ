@@ -14,6 +14,11 @@
             Ajoute une nouvelle liste
         </button>
     </div>
+    <div class="btnAjoutListe mt-3">
+        <button type="button" class="btn btn-lg text-white" style="background-color: #007bff;" data-bs-toggle="modal" data-bs-target="#ajoutListeIaModal">
+            Création liste avec IA
+        </button>
+    </div>
 
     <!-- Modale Bootstrap -->
     <div class="modal fade" id="ajoutListeModal" tabindex="-1" aria-labelledby="ajoutListeModalLabel" aria-hidden="true">
@@ -41,6 +46,46 @@
 
                     <button type="submit" class="btn btn-success">Ajouter</button>
                     {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ajoutListeIaModal" tabindex="-1" aria-labelledby="ajoutListeIaModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ajoutListeIaModalLabel">Nouvelle liste avec IA</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="{{ path('app_liste_ia_create') }}">
+                        <div class="mb-3">
+                            <label for="nom" class="form-label">Nom de la liste</label>
+                            <input type="text" class="form-control" name="nom" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="collaborateurs" class="form-label">Collaborateurs</label>
+                            <select name="collaborateurs[]" class="form-select" multiple>
+                                {% for utilisateur in utilisateurs %}
+                                    <option value="{{ utilisateur.id }}">{{ utilisateur.pseudo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nombre_personnes" class="form-label">Nombre de personnes</label>
+                            <input type="number" class="form-control" name="nombre_personnes" min="1" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="plats" class="form-label">Plats prévus</label>
+                            <textarea class="form-control" name="plats" rows="3" placeholder="Exemple : couscous, poulet rôti, lasagnes..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Créer avec IA</button>
+                    </form>
                 </div>
             </div>
         </div>
