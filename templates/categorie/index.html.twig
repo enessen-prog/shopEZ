@@ -1,35 +1,40 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Categorie index{% endblock %}
+{% block title %}Liste des catégories{% endblock %}
 
 {% block body %}
-    <h1>Categorie index</h1>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Nom</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
+    <div class="titlePageCategorie">
+        <h1>Les catégories</h1>
+    </div>
+
+    <div class="buttonAjoutCategorie">
+        <a href="{{ path('app_categorie_new') }}" class="btn btn-success">Créer une nouvelle catégorie</a>
+    </div>
+
+    <div class="divBarreDeRecherche">
+        <form action="{{ path('app_categorie_index') }}" method="get" class="barreDeRechercheCategorie">
+            <input type="text" name="search" class="form-control" placeholder="Rechercher..." value="{{ search }}">
+            <button type="submit">Rechercher</button>
+        </form>
+    </div>
+
+    <div class="card-container">
         {% for categorie in categories %}
-            <tr>
-                <td>{{ categorie.id }}</td>
-                <td>{{ categorie.nom }}</td>
-                <td>
-                    <a href="{{ path('app_categorie_show', {'id': categorie.id}) }}">show</a>
-                    <a href="{{ path('app_categorie_edit', {'id': categorie.id}) }}">edit</a>
-                </td>
-            </tr>
+            <div class="card">
+                <div class="card-header">
+                    <h4>{{ categorie.nom }}</h4>
+                </div>
+                <div class="card-body">
+                    <a href="{{ path('app_categorie_edit', {'id': categorie.id}) }}" class="btn btn-warning">Modifier</a>
+                    <form action="{{ path('app_categorie_delete', {'id': categorie.id}) }}" method="post" style="display:inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ categorie.id) }}">
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </div>
         {% else %}
-            <tr>
-                <td colspan="3">no records found</td>
-            </tr>
+            <p>Aucune catégorie trouvée.</p>
         {% endfor %}
-        </tbody>
-    </table>
-
-    <a href="{{ path('app_categorie_new') }}">Create new</a>
+    </div>
 {% endblock %}

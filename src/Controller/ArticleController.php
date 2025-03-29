@@ -15,10 +15,21 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ArticleController extends AbstractController
 {
     #[Route(name: 'app_article_index', methods: ['GET'])]
-    public function index(ArticleRepository $articleRepository): Response
+    public function index(Request $request, ArticleRepository $articleRepository): Response
     {
+        // Récupérer la valeur du paramètre de recherche
+        $search = $request->query->get('search');
+
+        // Si une recherche est effectuée, on filtre les résultats par nom
+        if ($search) {
+            $articles = $articleRepository->findBy(['nom' => $search]);
+        } else {
+            $articles = $articleRepository->findAll();
+        }
+
         return $this->render('article/index.html.twig', [
-            'articles' => $articleRepository->findAll(),
+            'articles' => $articles,
+            'search' => $search, // Passer le terme de recherche pour le réafficher dans le champ de recherche
         ]);
     }
 
@@ -39,14 +50,6 @@ final class ArticleController extends AbstractController
         return $this->render('article/new.html.twig', [
             'article' => $article,
             'form' => $form,
-        ]);
-    }
-
-    #[Route('/{id}', name: 'app_article_show', methods: ['GET'])]
-    public function show(Article $article): Response
-    {
-        return $this->render('article/show.html.twig', [
-            'article' => $article,
         ]);
     }
 

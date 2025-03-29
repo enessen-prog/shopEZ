@@ -15,10 +15,21 @@ use Symfony\Component\Routing\Attribute\Route;
 final class CategorieController extends AbstractController
 {
     #[Route(name: 'app_categorie_index', methods: ['GET'])]
-    public function index(CategorieRepository $categorieRepository): Response
+    public function index(Request $request, CategorieRepository $categorieRepository): Response
     {
+        // Récupérer la valeur du paramètre de recherche
+        $search = $request->query->get('search');
+
+        // Si une recherche est effectuée, on filtre les résultats par nom
+        if ($search) {
+            $categories = $categorieRepository->findBy(['nom' => $search]);
+        } else {
+            $categories = $categorieRepository->findAll();
+        }
+
         return $this->render('categorie/index.html.twig', [
-            'categories' => $categorieRepository->findAll(),
+            'categories' => $categories,
+            'search' => $search,
         ]);
     }
 
@@ -39,14 +50,6 @@ final class CategorieController extends AbstractController
         return $this->render('categorie/new.html.twig', [
             'categorie' => $categorie,
             'form' => $form,
-        ]);
-    }
-
-    #[Route('/{id}', name: 'app_categorie_show', methods: ['GET'])]
-    public function show(Categorie $categorie): Response
-    {
-        return $this->render('categorie/show.html.twig', [
-            'categorie' => $categorie,
         ]);
     }
 

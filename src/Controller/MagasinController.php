@@ -15,10 +15,21 @@ use Symfony\Component\Routing\Attribute\Route;
 final class MagasinController extends AbstractController
 {
     #[Route(name: 'app_magasin_index', methods: ['GET'])]
-    public function index(MagasinRepository $magasinRepository): Response
+    public function index(Request $request, MagasinRepository $magasinRepository): Response
     {
+        // Récupérer le paramètre de recherche
+        $search = $request->query->get('search');
+
+        // Si un paramètre de recherche est passé, filtrer les magasins par nom
+        if ($search) {
+            $magasins = $magasinRepository->findBy(['nom' => $search]);
+        } else {
+            $magasins = $magasinRepository->findAll();
+        }
+
         return $this->render('magasin/index.html.twig', [
-            'magasins' => $magasinRepository->findAll(),
+            'magasins' => $magasins,
+            'search' => $search,
         ]);
     }
 
@@ -39,14 +50,6 @@ final class MagasinController extends AbstractController
         return $this->render('magasin/new.html.twig', [
             'magasin' => $magasin,
             'form' => $form,
-        ]);
-    }
-
-    #[Route('/{id}', name: 'app_magasin_show', methods: ['GET'])]
-    public function show(Magasin $magasin): Response
-    {
-        return $this->render('magasin/show.html.twig', [
-            'magasin' => $magasin,
         ]);
     }
 

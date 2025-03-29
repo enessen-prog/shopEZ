@@ -42,12 +42,13 @@ class ListeArticleRepository extends ServiceEntityRepository
     }
     public function getTotalDepenses(): float
     {
-        // Somme de tous les prix des articles dans les listes
-        return $this->createQueryBuilder('la')
-            ->join('la.liste_article_magasin', 'am')               // jointure vers ArticleMagasin
-            ->select('SUM(am.prix) as total')                      // sélection de la somme des prix
+        $result = $this->createQueryBuilder('la')
+            ->join('la.liste_article_magasin', 'am')
+            ->select('SUM(am.prix) as total')
             ->getQuery()
-            ->getSingleScalarResult();                            // renvoie la somme totale
+            ->getSingleScalarResult();
+
+        return (float) ($result ?? 0);
     }
 
     public function getDepensesParCategorie(): array

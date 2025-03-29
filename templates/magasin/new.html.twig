@@ -3,9 +3,8 @@
 {% block title %}New Magasin{% endblock %}
 
 {% block body %}
-    <h1>Create new Magasin</h1>
-
-    {{ include('magasin/_form.html.twig') }}
-
-    <a href="{{ path('app_magasin_index') }}">back to list</a>
+    {{ include('magasin/_form.html.twig', {
+        label: 'Créer un magasin',
+        button: 'Créer'
+    }) }}
 {% endblock %}

@@ -1,35 +1,40 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Magasin index{% endblock %}
+{% block title %}Liste des magasins{% endblock %}
 
 {% block body %}
-    <h1>Magasin index</h1>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Nom</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
+    <div class="titlePageMagasin">
+        <h1>Les magasins</h1>
+    </div>
+
+    <div class="buttonAjoutMagasin">
+        <a href="{{ path('app_magasin_new') }}" class="btn btn-success">Créer un nouveau magasin</a>
+    </div>
+
+    <div class="divBarreDeRecherche">
+        <form action="{{ path('app_magasin_index') }}" method="get" class="barreDeRechercheMagasin">
+            <input type="text" name="search" placeholder="Rechercher..." value="{{ search }}">
+            <button type="submit">Rechercher</button>
+        </form>
+    </div>
+
+    <div class="card-container">
         {% for magasin in magasins %}
-            <tr>
-                <td>{{ magasin.id }}</td>
-                <td>{{ magasin.nom }}</td>
-                <td>
-                    <a href="{{ path('app_magasin_show', {'id': magasin.id}) }}">show</a>
-                    <a href="{{ path('app_magasin_edit', {'id': magasin.id}) }}">edit</a>
-                </td>
-            </tr>
+            <div class="card">
+                <div class="card-header">
+                    <h4>{{ magasin.nom }}</h4>
+                </div>
+                <div class="card-body">
+                    <a href="{{ path('app_magasin_edit', {'id': magasin.id}) }}" class="btn btn-warning">Modifier</a>
+                    <form action="{{ path('app_magasin_delete', {'id': magasin.id}) }}" method="post" style="display:inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ magasin.id) }}">
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </div>
         {% else %}
-            <tr>
-                <td colspan="3">no records found</td>
-            </tr>
+            <p>Aucun magasin trouvé.</p>
         {% endfor %}
-        </tbody>
-    </table>
-
-    <a href="{{ path('app_magasin_new') }}">Create new</a>
+    </div>
 {% endblock %}
