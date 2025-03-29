@@ -18,7 +18,7 @@ class ListeType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('nom') ;// Ajouter seulement le champ "nom" de la liste
+            ->add('nom') ; // Ajouter seulement le champ "nom" de la liste
 
     // Ajouter les articles seulement si l'option 'include_articles' est true
         $builder
