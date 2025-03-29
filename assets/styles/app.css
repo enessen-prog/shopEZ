@@ -172,7 +172,6 @@ body {
     height: 40px;
     outline: none;
     border-radius: 10px;
-    text-indent: 10px;
     width: 100%;
 }
 
@@ -300,10 +299,24 @@ body {
     border-radius: 5px;
 }
 
+.containerButtonAjout{
+    display: flex;
+    justify-content: center;
+    margin: 1rem 0 1rem 0;
+}
+
 .btnAjoutListe{
     display: flex;
-    justify-content: end;
-    margin: 0 2rem 2rem 2rem;
+    width: 50%;
+    gap: 2rem;
+}
+
+.btnAjoutListe button:first-child{
+    width: 50%;
+}
+
+.btnAjoutListe button:last-child{
+    width: 50%;
 }
 
 .titlePageAccueil h1{
