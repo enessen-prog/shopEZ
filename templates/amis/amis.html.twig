@@ -1,0 +1,33 @@
+<div class="modal fade" id="friendModal" tabindex="-1" aria-labelledby="friendModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="friendModalLabel">Liste d'amis</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Amis</h6>
+                <ul>
+                    {% for ami in amis %}
+                        <li>{{ ami.idReceveur.pseudo }}</li>
+                    {% else %}
+                        <li>Vous n'avez pas encore d'amis.</li>
+                    {% endfor %}
+                </ul>
+                <h6>Demandes d'amis</h6>
+                <ul>
+                    {% for demande in demandes %}
+                        <li>{{ demande.idReceveur.pseudo }}</li>
+                    {% else %}
+                        <li>Vous n'avez pas de demandes d'amis en attente.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
