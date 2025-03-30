@@ -30,6 +30,7 @@ class IAGeminiService
             $articlesDisponibles[] = [
                 'nom' => $articleMagasin->getArticleId()->getNom(),
                 'prix' => $articleMagasin->getPrix(),
+                'id' => $articleMagasin->getId(),
             ];
         }
 
@@ -44,8 +45,9 @@ class IAGeminiService
             . "  \"liste_de_courses\": [\n"
             . "    {\n"
             . "      \"nom\": \"Nom de l'article\",\n"
+            . "      \"id\": \"id de l'article\",\n"
             . "      \"quantite\": Quantité nécessaire (entier),\n"
-            . "      \"description\": \"(Optionnel) Description si l'article n'est pas disponible\"\n"
+            . "      \"description\": \"Description de la recette des alternatives(Optionnel) Description si l'article n'est pas disponible\"\n"
             . "    },\n"
             . "    // ... autres articles\n"
             . "  ]\n"
@@ -78,14 +80,14 @@ class IAGeminiService
 
             // Extraire le contenu généré
             $text = $result['candidates'][0]['content']['parts'][0]['text'];
-
+            $text = trim($text);
+            $text = str_replace(["```json", "```"], "", $text);
             // Décoder le JSON
             $generatedList = json_decode($text, true);
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 throw new \Exception('Erreur de décodage JSON : ' . json_last_error_msg());
             }
-
             return $generatedList;
         } catch (\Exception $e) {
             error_log('Erreur lors de la génération de la liste avec l\'IA : ' . $e->getMessage());

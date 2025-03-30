@@ -2,11 +2,13 @@
 
 namespace App\Controller;
 
+use App\Entity\ArticleMagasin;
 use App\Entity\CollaborateurListe;
 use App\Entity\Liste;
 use App\Entity\ListeArticle;
 use App\Form\AjoutArticleType;
 use App\Form\ListeType;
+use App\Repository\ArticleMagasinRepository;
 use App\Repository\CollaborateurListeRepository;
 use App\Repository\ListeArticleRepository;
 use App\Repository\ListeRepository;
@@ -243,7 +245,7 @@ final class ListeController extends AbstractController
         return $this->redirectToRoute('app_liste_index', [], Response::HTTP_SEE_OTHER);
     }
     #[Route('/ia/create', name: 'app_liste_ia_create', methods: ['POST'])]
-    public function createWithIa(Request $request, EntityManagerInterface $entityManager, IAGeminiService $iaService): Response
+    public function createWithIa(Request $request, EntityManagerInterface $entityManager, IAGeminiService $iaService,ArticleMagasinRepository $articleMagasinRepository): Response
     {
         $nom = $request->request->get('nom');
         $nombrePersonnes = $request->request->get('nombre_personnes');
@@ -256,7 +258,6 @@ final class ListeController extends AbstractController
 
         // Appeler l'IA pour générer la liste d'articles
         $generatedList = $iaService->generateShoppingList($plats, $nombrePersonnes);
-
         if ($generatedList && isset($generatedList['liste_de_courses'])) {
             $liste->setDescription('Liste générée avec IA');
 
@@ -265,11 +266,12 @@ final class ListeController extends AbstractController
 
             // Ajouter les articles générés
             foreach ($generatedList['liste_de_courses'] as $articleData) {
+                $articleMagasin = $articleMagasinRepository->find($articleData['id']);
                 $listeArticle = new ListeArticle();
                 $listeArticle->setListeId($liste);
                 $listeArticle->setQuantite($articleData['quantite']);
-                $listeArticle->setNom($articleData['nom']);
-                $listeArticle->setDescription($articleData['description'] ?? null); // Gérer la description si elle existe
+                $listeArticle->setListeArticleMagasin($articleMagasin);
+                $liste->setDescription($articleData['description'] ?? null); // Gérer la description si elle existe
                 $entityManager->persist($listeArticle);
             }
 
