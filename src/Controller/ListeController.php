@@ -12,6 +12,7 @@ use App\Repository\ArticleMagasinRepository;
 use App\Repository\CollaborateurListeRepository;
 use App\Repository\ListeArticleRepository;
 use App\Repository\ListeRepository;
+use App\Repository\MagasinRepository;
 use App\Repository\UtilisateurRepository;
 use App\Service\IAGeminiService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -245,7 +246,7 @@ final class ListeController extends AbstractController
         return $this->redirectToRoute('app_liste_index', [], Response::HTTP_SEE_OTHER);
     }
     #[Route('/ia/create', name: 'app_liste_ia_create', methods: ['POST'])]
-    public function createWithIa(Request $request, EntityManagerInterface $entityManager, IAGeminiService $iaService,ArticleMagasinRepository $articleMagasinRepository): Response
+    public function createWithIa(Request $request, EntityManagerInterface $entityManager, IAGeminiService $iaService,ArticleMagasinRepository $articleMagasinRepository,MagasinRepository $magasinRepository): Response
     {
         $nom = $request->request->get('nom');
         $nombrePersonnes = $request->request->get('nombre_personnes');
@@ -274,6 +275,31 @@ final class ListeController extends AbstractController
                 $liste->setDescription($articleData['description'] ?? null); // Gérer la description si elle existe
                 $entityManager->persist($listeArticle);
             }
+            if (isset($generatedList['liste_de_courses_pas_disponible']) && is_array($generatedList['liste_de_courses_pas_disponible'])) {
+                foreach ($generatedList['liste_de_courses_pas_disponible'] as $articleData) {
+
+
+                    // 1. Récupérer le magasin correspondant via son ID (celui renvoyé par l'IA)
+                    $magasinId = $articleData['id_magasin'];
+                    $magasin = $magasinRepository->find($magasinId);
+
+                    // 2. Rechercher un ArticleMagasin existant pour cet article basé sur le prix et le magasin
+                    $articleMagasin = $articleMagasinRepository->findOneBy([
+                        'prix' => (string)$articleData['prix'],
+                        'magasin_id' => $magasin,
+                    ]);
+
+
+                    // 3. Créer une nouvelle entrée ListeArticle pour ajouter cet article à la liste
+                    $listeArticle = new ListeArticle();
+                    $listeArticle->setListeId($liste);
+                    $listeArticle->setListeArticleMagasin($articleMagasin);
+                    $listeArticle->setQuantite($articleData['quantite']);
+                    $entityManager->persist($listeArticle);
+                }
+                // Flusher toutes les suppressions/insertions des articles non disponibles
+                $entityManager->flush();
+            }
 
             // Ajouter le créateur comme collaborateur
             $createur = $this->getUser();
@@ -285,7 +311,8 @@ final class ListeController extends AbstractController
 
             $entityManager->flush();
             $this->addFlash('success', 'Liste créée avec succès grâce à l\'IA');
-        } else {
+        }
+            else {
             $this->addFlash('error', 'Erreur lors de la génération de la liste avec l\'IA');
         }
 

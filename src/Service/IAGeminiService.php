@@ -2,7 +2,10 @@
 
 namespace App\Service;
 
+use App\Entity\Article;
 use App\Entity\ArticleMagasin;
+use App\Entity\Categorie;
+use App\Entity\Magasin;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -33,23 +36,53 @@ class IAGeminiService
                 'id' => $articleMagasin->getId(),
             ];
         }
+        $categorieRepository = $this->entityManager->getRepository(Categorie::class);
+        $categories = $categorieRepository->findAll();
+        $categoriesDisponibles = [];
+        foreach ($categories as $categorie) {
+            $categoriesDisponibles[] = [
+                'id' => $categorie->getId(),
+                'nom' => $categorie->getNom()
+            ];
+        }
+        $magasinRepository = $this->entityManager->getRepository(Magasin::class);
+        $magasins = $magasinRepository->findAll();
+        $magasinsDisponibles = [];
+        foreach ($magasins as $magasin) {
+            $magasinsDisponibles[] = [
+                'id' => $magasin->getId(),
+                'nom' => $magasin->getNom()
+            ];
+        }
 
         // Créer le prompt pour l'IA
         $prompt = "Génère une liste de courses pour $nombrePersonnes personnes en utilisant les plats suivants : $plats.\n\n"
-            . "Voici la liste des articles disponibles en magasin :\n"
-            . json_encode($articlesDisponibles) . "\n\n"
+            . "Voici la liste des articles disponibles en magasin :\n" . json_encode($articlesDisponibles) . "\n\n"
+            . "Voici la liste des catégories disponibles :\n" . json_encode($categoriesDisponibles) . "\n\n"
+            . "Voici la liste des catégories disponibles :\n" . json_encode($magasinsDisponibles) . "\n\n"
             . "Ta tâche est de créer une liste de courses au format JSON en sélectionnant uniquement des articles de la liste ci-dessus. "
-            . "Si un ingrédient nécessaire pour les plats n'est pas disponible, ajoute-le à la liste avec une description indiquant son absence et des suggestions d'alternatives si possible.\n\n"
+            . "Si un ingrédient nécessaire pour les plats n'est pas disponible, ajoute-le dans la section 'liste_de_courses_pas disponible' avec les informations suivantes :\n\n"
             . "Format de sortie JSON attendu :\n"
             . "{\n"
+            . "  \"description\": \"Description générale de la recette ou alternatives.\",\n"
             . "  \"liste_de_courses\": [\n"
             . "    {\n"
             . "      \"nom\": \"Nom de l'article\",\n"
             . "      \"id\": \"id de l'article\",\n"
+            . "      \"quantite\": Quantité nécessaire (entier)\n"
+            . "    }\n"
+            . "    // ... autres articles disponibles\n"
+            . "  ],\n"
+            . "  \"liste_de_courses_pas_disponible\": [\n"
+            . "    {\n"
+            . "      \"nom\": \"Nom de l'article et sa metrique (1l, 2kg ..etc)\",\n"
             . "      \"quantite\": Quantité nécessaire (entier),\n"
-            . "      \"description\": \"Description de la recette des alternatives(Optionnel) Description si l'article n'est pas disponible\"\n"
-            . "    },\n"
-            . "    // ... autres articles\n"
+            . "      \"prix\": \"prix moyen de l'article\",\n"
+            . "      \"magasin\": \" nom magasin aléatoire parmis ce transmis\",\n"
+            . "      \"id_magasin\": \" id du magasin choisi \",\n"
+            . "      \"categorie\": \" nom catégorie correspondante parmis ce transmis\"\n"
+            . "    }\n"
+            . "    // ... autres articles non disponibles\n"
             . "  ]\n"
             . "}";
 
@@ -87,6 +120,73 @@ class IAGeminiService
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 throw new \Exception('Erreur de décodage JSON : ' . json_last_error_msg());
+            }
+            if (isset($generatedList['liste_de_courses_pas_disponible']) && is_array($generatedList['liste_de_courses_pas_disponible'])) {
+                // Pour chaque article non disponible renvoyé par l'IA
+                foreach ($generatedList['liste_de_courses_pas_disponible'] as $unavailableProduct) {
+                    // Exemple d'un $unavailableProduct :
+                    // [
+                    //   'nom' => "Nom de l'article",
+                    //   'id' => null,
+                    //   'quantite' => 2,
+                    //   'prix' => 3.50,
+                    //   'magasin' => "Leclerc",
+                    //   'categorie' => "Boissons"
+                    // ]
+
+                    // 1. Vérifier si l'article existe déjà en base (recherche par nom)
+                    $articleRepo = $this->entityManager->getRepository(Article::class);
+                    $existingArticle = $articleRepo->findOneBy(['nom' => $unavailableProduct['nom']]);
+
+                    if (!$existingArticle) {
+                        // Si l'article n'existe pas, on le crée
+                        $newArticle = new Article();
+                        $newArticle->setNom($unavailableProduct['nom']);
+                        // Utiliser une image par défaut si besoin
+                        $newArticle->setImageUrl('https://example.com/default.jpg');
+
+                        // Ajouter la catégorie si elle est fournie
+                        if (!empty($unavailableProduct['categorie'])) {
+                            $categorie = $categorieRepository->findOneBy(['nom' => $unavailableProduct['categorie']]);
+                            if ($categorie) {
+                                $newArticle->addCategory($categorie);
+                            }
+                        }
+
+                        $this->entityManager->persist($newArticle);
+                        $this->entityManager->flush(); // On flush ici pour obtenir l'ID de l'article
+                    } else {
+                        $newArticle = $existingArticle;
+                    }
+
+                    // 2. Créer ou récupérer l'enregistrement dans ArticleMagasin pour cet article
+                    // On cherche le magasin par son nom
+                    $magasin = null;
+                    if (!empty($unavailableProduct['magasin'])) {
+                        $magasinRepo = $this->entityManager->getRepository(Magasin::class);
+                        $magasin = $magasinRepo->findOneBy(['nom' => $unavailableProduct['magasin']]);
+                    }
+
+                    // Rechercher si un ArticleMagasin existe déjà pour cet article et ce magasin
+                    $articleMagasinRepo = $this->entityManager->getRepository(ArticleMagasin::class);
+                    $articleMagasin = $articleMagasinRepo->findOneBy([
+                        'article_id' => $newArticle,
+                        'magasin_id' => $magasin,
+                    ]);
+
+                    if (!$articleMagasin) {
+                        $articleMagasin = new ArticleMagasin();
+                        $articleMagasin->setArticleId($newArticle);
+                        $articleMagasin->setMagasinId($magasin);
+                        // Convertir le prix en chaîne (selon la configuration de l'entité)
+                        $articleMagasin->setPrix((string)$unavailableProduct['prix']);
+                        $this->entityManager->persist($articleMagasin);
+                        $this->entityManager->flush(); // pour obtenir l'ID si nécessaire
+                    }
+                }
+
+                // Final flush pour les articles non disponibles
+                $this->entityManager->flush();
             }
             return $generatedList;
         } catch (\Exception $e) {
