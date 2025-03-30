@@ -1,0 +1,55 @@
+{# templates/index.html.twig #}
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Welcome!{% endblock %}</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+
+    {% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+        <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
+
+    {% endblock %}
+</head>
+
+{% block body %}
+    <div class="container d-flex justify-content-center align-items-center" style="height: 100vh;">
+        <div class="text-center">
+            <!-- Titre en noir gras -->
+            <h1 class="display-4 text-dark font-weight-bold">Bienvenue dans ShopEZ !</h1>
+            <p class="lead">Nous sommes ravis de vous voir.</p>
+            <!-- Bouton mauve avec texte blanc -->
+            <a href="{{ path('app_login') }}" class="btn btn-purple btn-lg">Connectez-vous</a>
+        </div>
+    </div>
+{% endblock %}
+
+<style>
+
+
+    /* assets/styles.css ou dans ton fichier CSS personnalisé */
+
+    /* Couleur du bouton mauve avec texte blanc */
+    .btn-purple {
+        background-color: #6f42c1;  /* Couleur mauve */
+        border-color: #6f42c1;
+        color: white;  /* Couleur des lettres en blanc */
+        border-radius: 25px;  /* Arrondi des bords */
+        padding: 10px 20px;  /* Optionnel : pour améliorer la taille du bouton */
+    }
+
+    .btn-purple:hover {
+        background-color: #5a32a3;  /* Mauve plus foncé lors du survol */
+        border-color: #5a32a3;
+        color: white;  /* Texte blanc également sur hover */
+        border-radius: 25px;  /* Maintenir l'arrondi lors du survol */
+    }
+
+    /* Titre en noir gras */
+    h1.display-4 {
+        font-weight: bold;  /* Texte en gras */
+        color: #000;  /* Couleur du texte en noir */
+    }
+
+</style>

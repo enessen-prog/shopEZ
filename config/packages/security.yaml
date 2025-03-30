@@ -24,7 +24,7 @@ security:
                 default_target_path: app_liste_index
             logout:
                 path: app_logout
-                target: app_login
+                target: app_home
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -41,6 +41,8 @@ security:
         - { path: ^/categorie, roles: ROLE_ADMIN }
         - { path: ^/magasin, roles: ROLE_ADMIN }
 
+
+
 when@test:
     security:
         password_hashers:
@@ -53,3 +55,6 @@ when@test:
                 cost: 4 # Lowest possible value for bcrypt
                 time_cost: 3 # Lowest possible value for argon
                 memory_cost: 10 # Lowest possible value for argon
+
+
+
