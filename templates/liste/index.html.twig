@@ -122,30 +122,49 @@
             {% endfor %}
         </div>
     </div>
+
+
     <!-- Section Statistiques -->
-    <h2>Statistiques globales</h2>
-    <ul>
-        <li>Total des dépenses : **{{ totalDepenses }}** €</li>
-        <li>Article le plus consommé : **{{ articleLePlusConsomme }}** ({{ nbFoisArticle }} fois)</li>
-        <li>Magasin le plus dépensier : **{{ magasinPlusDepenseNom }}** ({{ totalDepenseMagasin }} €)</li>
-    </ul>
+    <section class="statistiques-globales container my-5 p-4 shadow rounded">
+        <h2 class="text-center fw-bold mb-4">📊 Statistiques globales</h2>
 
-    <h3>Répartition des dépenses par catégorie</h3>
-    <ul>
-        {% for catStat in depensesParCategorie %}
-            <li>{{ catStat.categorie }} : {{ catStat.total }} €</li>
-        {% endfor %}
-    </ul>
-    <!-- Répartition des dépenses par catégorie en graphique -->
-    <canvas id="chartCategories" width="400" height="400"></canvas>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="stat-card bg-light border border-success text-center p-3 rounded">
+                    <h5 class="fw-semibold text-success">💸 Total des dépenses</h5>
+                    <p class="fs-4">{{ totalDepenses }} €</p>
+                </div>
+            </div>
 
-    <!-- Inclusion de Chart.js depuis un CDN -->
+            <div class="col-md-4">
+                <div class="stat-card bg-light border border-primary text-center p-3 rounded">
+                    <h5 class="fw-semibold text-primary">📦 Article le plus consommé</h5>
+                    <p class="fs-5 mb-0">{{ articleLePlusConsomme }}</p>
+                    <small class="text-muted">({{ nbFoisArticle }} fois)</small>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card bg-light border border-warning text-center p-3 rounded">
+                    <h5 class="fw-semibold text-warning">🏬 Magasin le plus dépensier</h5>
+                    <p class="fs-5 mb-0">{{ magasinPlusDepenseNom }}</p>
+                    <small class="text-muted">({{ totalDepenseMagasin }} €)</small>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-5">
+
+        <h3 class="text-center mb-4">📁 Répartition des dépenses par catégorie</h3>
+
+        <div class="text-center">
+            <canvas id="chartCategories" class="chart-custom mx-auto"></canvas>
+        </div>
+    </section>
+
+    <!-- Chart.js + Script -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
     <script>
-        // Préparation des données en JavaScript à partir des variables Twig
-
-        // 1. Récupérer les labels (catégories) et les valeurs (totaux) depuis Twig
         var categoriesLabels = [
             {% for item in depensesParCategorie %}
             "{{ item.categorie }}"{% if not loop.last %}, {% endif %}
@@ -153,21 +172,20 @@
         ];
         var categoriesData = [
             {% for item in depensesParCategorie %}
-            {{ item.total }}+1{% if not loop.last %}, {% endif %}
+            {{ item.total }}{% if not loop.last %}, {% endif %}
             {% endfor %}
         ];
 
-        // 2. Configuration du graphique Chart.js
         var ctx = document.getElementById('chartCategories').getContext('2d');
         new Chart(ctx, {
-            type: 'pie',  // type de graphique : camembert
+            type: 'pie',
             data: {
                 labels: categoriesLabels,
                 datasets: [{
                     data: categoriesData,
                     backgroundColor: [
                         '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
-                    ] // couleurs pour chaque segment (autant de couleurs que de catégories)
+                    ]
                 }]
             },
             options: {
@@ -175,17 +193,30 @@
                     title: {
                         display: true,
                         text: 'Dépenses par catégorie'
-
                     }
                 }
             }
         });
     </script>
 
+    <!-- Style local -->
     <style>
-        #chartCategories {
-            width: 1000px !important;
-            height: 1000px !important;
+        .statistiques-globales {
+            background-color: #fdfdfd;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .stat-card {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.03);
+        }
+
+        .chart-custom {
+            max-width: 600px;
+            height: auto;
         }
     </style>
 
