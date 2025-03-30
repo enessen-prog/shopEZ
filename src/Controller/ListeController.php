@@ -44,10 +44,11 @@ final class ListeController extends AbstractController
 
         // **1. Récupérer les statistiques via le Repository**
 
-        $totalDepenses = $listeArticleRepo->getTotalDepenses();
-        $depensesParCategorie = $listeArticleRepo->getDepensesParCategorie();
-        $articlePlusConsommeData = $listeArticleRepo->getArticleLePlusConsomme();
-        $magasinPlusDepensierData = $listeArticleRepo->getMagasinLePlusDepensier();
+        $totalDepenses = $listeArticleRepo->getTotalDepenses($createur);
+        $depensesParCategorie = $listeArticleRepo->getDepensesParCategorie($createur);
+        $articlePlusConsommeData = $listeArticleRepo->getArticleLePlusConsomme($createur);
+        $magasinPlusDepensierData = $listeArticleRepo->getMagasinLePlusDepensier($createur);
+
 
         // $articlePlusConsommeData contient par ex. ['article' => 'Pain', 'occurrences' => 5]
         // $magasinPlusDepensierData contient par ex. ['magasin' => 'Carrefour', 'total' => 300]

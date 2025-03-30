@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\ListeArticle;
+use App\Entity\Utilisateur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -40,37 +41,51 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->getOneOrNullResult()
         ;
     }
-    public function getTotalDepenses(): float
+    public function getTotalDepenses(Utilisateur $user): float
     {
         $result = $this->createQueryBuilder('la')
+            // Jointure vers la liste pour filtrer par collaborateur
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
+            // Jointure vers l'article magasin pour récupérer le prix
             ->join('la.liste_article_magasin', 'am')
             ->select('SUM(am.prix) as total')
+            ->where('cl.colaborateur_id = :user')
+            ->andWhere('la.achete = true')
+            ->setParameter('user', $user)
             ->getQuery()
             ->getSingleScalarResult();
 
         return (float) ($result ?? 0);
     }
-
-    public function getDepensesParCategorie(): array
+    public function getDepensesParCategorie(Utilisateur $user): array
     {
-        // Répartition des dépenses par catégorie d'article
         return $this->createQueryBuilder('la')
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
             ->join('la.liste_article_magasin', 'am')
-            ->join('am.article_id', 'a')                          // jointure vers Article
-            ->join('a.categories', 'c')                           // jointure vers Categorie (ManyToMany)
-            ->select('c.nom as categorie, SUM(am.prix) as total') // catégorie et somme des prix
-            ->groupBy('c.id')                                     // groupement par catégorie
+            ->join('am.article_id', 'a')
+            ->join('a.categories', 'c')
+            ->select('c.nom as categorie, SUM(am.prix) as total')
+            ->where('cl.colaborateur_id = :user')
+            ->andWhere('la.achete = true')
+            ->setParameter('user', $user)
+            ->groupBy('c.id')
             ->getQuery()
-            ->getResult();                                        // renvoie un tableau [categorie, total] pour chaque catégorie
+            ->getResult();
     }
 
-    public function getArticleLePlusConsomme(): ?array
+    public function getArticleLePlusConsomme(Utilisateur $user): ?array
     {
-        // Article le plus présent dans les listes (avec le nombre d'occurrences)
         return $this->createQueryBuilder('la')
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
             ->join('la.liste_article_magasin', 'am')
             ->join('am.article_id', 'a')
             ->select('a.nom as article, SUM(la.quantite) as total_quantity')
+            ->where('cl.colaborateur_id = :user')
+            ->andWhere('la.achete = true')
+            ->setParameter('user', $user)
             ->groupBy('a.id')
             ->orderBy('total_quantity', 'DESC')
             ->setMaxResults(1)
@@ -78,18 +93,78 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
-    public function getMagasinLePlusDepensier(): ?array
+    public function getMagasinLePlusDepensier(Utilisateur $user): ?array
     {
-        // Magasin où l'on a le plus dépensé (avec le total dépensé)
         return $this->createQueryBuilder('la')
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
             ->join('la.liste_article_magasin', 'am')
             ->join('am.magasin_id', 'm')
             ->select('m.nom as magasin, SUM(am.prix) as total')
+            ->where('cl.colaborateur_id = :user')
+            ->andWhere('la.achete = true')
+            ->setParameter('user', $user)
             ->groupBy('m.id')
             ->orderBy('total', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /**
+     * Calcule la moyenne du coût des articles achetés pour l'utilisateur connecté.
+     *
+     * @param \App\Entity\Utilisateur $user L'utilisateur connecté.
+     * @return float La moyenne du coût. Retourne 0 s'il n'y a aucun article acheté.
+     */
+    public function getAverageCost(Utilisateur $user): float
+    {
+        $result = $this->createQueryBuilder('la')
+            // Jointure sur l'article magasin pour récupérer le prix
+            ->join('la.liste_article_magasin', 'am')
+            // Jointure sur la liste pour filtrer par collaborateur
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
+            // On ne considère que les articles achetés
+            ->where('cl.collaborateur = :user')
+            ->andWhere('la.achete = true')
+            // Calcul de la moyenne ; notez que AVG() attend des valeurs numériques,
+            // assurez-vous que le champ prix est convertible en nombre (stocké comme string mais contenant un nombre)
+            ->select('AVG(am.prix) as avgCost')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (float) ($result ?? 0);
+    }
+
+    /**
+     * Récupère le coût minimal et le coût maximal parmi les articles achetés pour l'utilisateur connecté.
+     *
+     * @param \App\Entity\Utilisateur $user L'utilisateur connecté.
+     * @return array|null Un tableau associatif avec les clés 'min' et 'max', ou null si aucun article n'est trouvé.
+     */
+    public function getMinMaxArticleCost(Utilisateur $user): ?array
+    {
+        $result = $this->createQueryBuilder('la')
+            ->join('la.liste_article_magasin', 'am')
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
+            ->where('cl.collaborateur = :user')
+            ->andWhere('la.achete = true')
+            ->select('MIN(am.prix) as minCost, MAX(am.prix) as maxCost')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getSingleResult();
+
+        // Le résultat sera un tableau avec 'minCost' et 'maxCost'
+        if ($result) {
+            return [
+                'min' => $result['minCost'],
+                'max' => $result['maxCost']
+            ];
+        }
+        return null;
     }
 
     // (Facultatif) Méthode supplémentaire pour dépenses par magasin (tous magasins)
