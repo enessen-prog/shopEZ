@@ -16,10 +16,10 @@ class ArticleMagasin
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'articleMagasins')]
-    private ?article $article_id = null;
+    private ?Article $article_id = null;
 
     #[ORM\ManyToOne(inversedBy: 'articleMagasins')]
-    private ?magasin $magasin_id = null;
+    private ?Magasin $magasin_id = null;
 
     #[ORM\Column(length: 255)]
     private ?string $prix = null;
@@ -41,24 +41,24 @@ class ArticleMagasin
         return $this->id;
     }
 
-    public function getArticleId(): ?article
+    public function getArticleId(): ?Article
     {
         return $this->article_id;
     }
 
-    public function setArticleId(?article $article_id): static
+    public function setArticleId(?Article $article_id): static
     {
         $this->article_id = $article_id;
 
         return $this;
     }
 
-    public function getMagasinId(): ?magasin
+    public function getMagasinId(): ?Magasin
     {
         return $this->magasin_id;
     }
 
-    public function setMagasinId(?magasin $magasin_id): static
+    public function setMagasinId(?Magasin $magasin_id): static
     {
         $this->magasin_id = $magasin_id;
 

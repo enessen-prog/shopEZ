@@ -56,7 +56,7 @@ class RegistrationController extends AbstractController
 
 
     #[Route('/register/pseudo/{id}', name: 'app_register_pseudo')]
-    public function setPseudo(Utilisateur $user, Request $request, EntityManagerInterface $entityManager): Response
+    public function setPseudo(Utilisateur $user, Request $request, EntityManagerInterface $entityManager, Security $security): Response
     {
         $form = $this->createForm(PseudoFormType::class, $user);
         $form->handleRequest($request);
@@ -64,7 +64,9 @@ class RegistrationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
 
-            // Redirige vers la page de connexion ou d'accueil
+            $security->login($user);
+
+            // Redirection vers l'accueil ou autre
             return $this->redirectToRoute('app_liste_index');
         }
 
