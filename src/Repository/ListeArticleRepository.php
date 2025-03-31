@@ -44,12 +44,10 @@ class ListeArticleRepository extends ServiceEntityRepository
     public function getTotalDepenses(Utilisateur $user): float
     {
         $result = $this->createQueryBuilder('la')
-            // Jointure vers la liste pour filtrer par collaborateur
             ->join('la.liste_id', 'l')
             ->join('l.collaborateurListes', 'cl')
-            // Jointure vers l'article magasin pour récupérer le prix
             ->join('la.liste_article_magasin', 'am')
-            ->select('SUM(am.prix) as total')
+            ->select('SUM(am.prix * la.quantite) as total')
             ->where('cl.colaborateur_id = :user')
             ->andWhere('la.achete = true')
             ->setParameter('user', $user)
@@ -66,7 +64,7 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->join('la.liste_article_magasin', 'am')
             ->join('am.article_id', 'a')
             ->join('a.categories', 'c')
-            ->select('c.nom as categorie, SUM(am.prix) as total')
+            ->select('c.nom as categorie, SUM(am.prix * la.quantite) as total')
             ->where('cl.colaborateur_id = :user')
             ->andWhere('la.achete = true')
             ->setParameter('user', $user)
@@ -74,6 +72,8 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+
 
     public function getArticleLePlusConsomme(Utilisateur $user): ?array
     {
@@ -93,6 +93,7 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+
     public function getMagasinLePlusDepensier(Utilisateur $user): ?array
     {
         return $this->createQueryBuilder('la')
@@ -100,7 +101,7 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->join('l.collaborateurListes', 'cl')
             ->join('la.liste_article_magasin', 'am')
             ->join('am.magasin_id', 'm')
-            ->select('m.nom as magasin, SUM(am.prix) as total')
+            ->select('m.nom as magasin, SUM(am.prix * la.quantite) as total')
             ->where('cl.colaborateur_id = :user')
             ->andWhere('la.achete = true')
             ->setParameter('user', $user)
@@ -111,6 +112,7 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+
     /**
      * Calcule la moyenne du coût des articles achetés pour l'utilisateur connecté.
      *
@@ -120,23 +122,19 @@ class ListeArticleRepository extends ServiceEntityRepository
     public function getAverageCost(Utilisateur $user): float
     {
         $result = $this->createQueryBuilder('la')
-            // Jointure sur l'article magasin pour récupérer le prix
             ->join('la.liste_article_magasin', 'am')
-            // Jointure sur la liste pour filtrer par collaborateur
             ->join('la.liste_id', 'l')
             ->join('l.collaborateurListes', 'cl')
-            // On ne considère que les articles achetés
-            ->where('cl.collaborateur = :user')
+            ->where('cl.colaborateur_id = :user')
             ->andWhere('la.achete = true')
-            // Calcul de la moyenne ; notez que AVG() attend des valeurs numériques,
-            // assurez-vous que le champ prix est convertible en nombre (stocké comme string mais contenant un nombre)
-            ->select('AVG(am.prix) as avgCost')
+            ->select('(SUM(am.prix * la.quantite) / SUM(la.quantite)) as avgCost')
             ->setParameter('user', $user)
             ->getQuery()
             ->getSingleScalarResult();
 
         return (float) ($result ?? 0);
     }
+
 
     /**
      * Récupère le coût minimal et le coût maximal parmi les articles achetés pour l'utilisateur connecté.
@@ -150,7 +148,7 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->join('la.liste_article_magasin', 'am')
             ->join('la.liste_id', 'l')
             ->join('l.collaborateurListes', 'cl')
-            ->where('cl.collaborateur = :user')
+            ->where('cl.colaborateur_id = :user')
             ->andWhere('la.achete = true')
             ->select('MIN(am.prix) as minCost, MAX(am.prix) as maxCost')
             ->setParameter('user', $user)

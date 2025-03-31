@@ -45,6 +45,9 @@ final class ListeController extends AbstractController
         // **1. Récupérer les statistiques via le Repository**
 
         $totalDepenses = $listeArticleRepo->getTotalDepenses($createur);
+        $averageCost = $listeArticleRepo->getAverageCost($createur);
+        $minMaxCost = $listeArticleRepo->getMinMaxArticleCost($createur);
+
         $depensesParCategorie = $listeArticleRepo->getDepensesParCategorie($createur);
         $articlePlusConsommeData = $listeArticleRepo->getArticleLePlusConsomme($createur);
         $magasinPlusDepensierData = $listeArticleRepo->getMagasinLePlusDepensier($createur);
@@ -109,6 +112,9 @@ final class ListeController extends AbstractController
             'listes' => $listes, // listes de courses existantes
 
             // nouvelles variables pour les statistiques :
+            'averageCost'           => $averageCost,
+            'minCost'               => $minMaxCost['min'] ?? 0,
+            'maxCost'               => $minMaxCost['max'] ?? 0,
             'totalDepenses'         => $totalDepenses,
             'depensesParCategorie'  => $depensesParCategorie,
             'articleLePlusConsomme' => $articleLePlusConsomme,
@@ -261,7 +267,7 @@ final class ListeController extends AbstractController
         // Appeler l'IA pour générer la liste d'articles
         $generatedList = $iaService->generateShoppingList($plats, $nombrePersonnes);
         if ($generatedList && isset($generatedList['liste_de_courses'])) {
-            $liste->setDescription('Liste générée avec IA');
+            $liste->setDescription($generatedList['description']);
 
             $entityManager->persist($liste);
             $entityManager->flush();
