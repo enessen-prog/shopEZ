@@ -1,0 +1,33 @@
+<!-- amis/amis.html.twig -->
+<div class="modal fade" id="friendModal" tabindex="-1" aria-labelledby="friendModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="friendModalLabel">Ajouter un ami</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addFriendForm" method="post" action="{{ path('app_amis_add') }}">
+                    <div class="mb-3">
+                        <label for="pseudo" class="form-label">Pseudo de l'utilisateur</label>
+                        <input type="text" class="form-control" id="pseudo" name="pseudo" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                </form>
+                <hr>
+                <h5>Vos amis</h5>
+                <ul>
+                    {% for ami in amis %}
+                        <li>{{ ami.idReceveur.pseudo }}</li>
+                    {% endfor %}
+                </ul>
+                <h5>Demandes en attente</h5>
+                <ul>
+                    {% for demande in demandes %}
+                        <li>{{ demande.pseudo }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
