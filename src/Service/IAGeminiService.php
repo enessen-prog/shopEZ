@@ -60,23 +60,34 @@ class IAGeminiService
             . "Voici la liste des articles disponibles en magasin :\n" . json_encode($articlesDisponibles) . "\n\n"
             . "Voici la liste des catégories disponibles :\n" . json_encode($categoriesDisponibles) . "\n\n"
             . "Voici la liste des catégories disponibles :\n" . json_encode($magasinsDisponibles) . "\n\n"
-            . "Ta tâche est de créer une liste de courses au format JSON en sélectionnant uniquement des articles de la liste ci-dessus. "
-            . "Si un ingrédient nécessaire pour les plats n'est pas disponible, ajoute-le dans la section 'liste_de_courses_pas disponible' avec les informations suivantes :\n\n"
-            . "Format de sortie JSON attendu :\n"
+            . "Ta tâche est de créer une liste de courses au format JSON en sélectionnant uniquement des articles présents dans la liste ci-dessus.\n\n"
+            . "Pour chaque article disponible à acheter, le JSON doit comporter les clés suivantes :\n"
+            . "  - \"nom\": le nom de l'article tel qu'il apparaît dans la liste des articles disponibles.\n"
+            . "  - \"id\": l'identifiant de l'article tel qu'il apparaît dans la liste des articles disponibles.\n"
+            . "  - \"quantite\": le nombre de paquets à acheter pour la recette (entier). Par exemple, si la recette nécessite 2.5kg de Gruyère et que l'article se vend en paquet de 1kg, alors \"quantite\" devra être 3.\n\n"
+            . "Pour les articles qui ne sont pas disponibles, ajoute-les dans la section \"liste_de_courses_pas_disponible\". Pour chacun, le JSON doit comporter :\n"
+            . "  - \"nom\": le nom de l'article avec son conditionnement tel qu'il est vendu en magasin (ex : \"Gruyère 1kg\").\n"
+            . "  - \"quantite\": le nombre de paquets nécessaires pour la recette (entier).\n"
+            . "  - \"prix\": le prix moyen de l'article en euros.\n"
+            . "  - \"magasin\": le nom d'un magasin choisi aléatoirement parmi ceux fournis.\n"
+            . "  - \"id_magasin\": l'identifiant du magasin choisi.\n"
+            . "  - \"categorie\": le nom de la catégorie correspondante parmi celles transmises.\n\n"
+            . "Après avoir listé les articles dans les sections \"liste_de_courses\" et \"liste_de_courses_pas_disponible\", ajoute une clé \"description\" à la fin du JSON. "
+            . "Cette description doit expliquer en détail la recette du plat et indiquer, par exemple, \"Ajouter 2.5kg de Gruyère à vos pâtes\", en précisant comment utiliser tous les ingrédients de la liste.\n\n"
+            . "Le JSON généré doit être strictement valide et respecter exactement le format suivant :\n"
             . "{\n"
-            . "  \"description\": \"Description générale de la recette ou alternatives.\",\n"
-            . "  \"liste_de_courses\": [\n"
+            . "  \"description\": \"Description complète de la recette, expliquant comment utiliser tous les ingrédients (ex : 'Ajouter 2.5kg de Gruyère à vos pâtes').\"\n"            . "  \"liste_de_courses\": [\n"
             . "    {\n"
             . "      \"nom\": \"Nom de l'article\",\n"
             . "      \"id\": \"id de l'article\",\n"
-            . "      \"quantite\": Quantité nécessaire (entier)\n"
+            . "      \"quantite\": Quantité à acheter (entier)\n"
             . "    }\n"
             . "    // ... autres articles disponibles\n"
             . "  ],\n"
             . "  \"liste_de_courses_pas_disponible\": [\n"
             . "    {\n"
-            . "      \"nom\": \"Nom de l'article et sa metrique (1l, 2kg ..etc)\",\n"
-            . "      \"quantite\": Quantité nécessaire (entier),\n"
+            . "      \"nom\": \"Nom de l'article avec conditionnement (ex : 'Gruyère 1kg')\",\n"
+            . "      \"quantite\": Quantité à acheter (entier)\n"
             . "      \"prix\": \"prix moyen de l'article\",\n"
             . "      \"magasin\": \" nom magasin aléatoire parmis ce transmis\",\n"
             . "      \"id_magasin\": \" id du magasin choisi \",\n"
@@ -143,7 +154,7 @@ class IAGeminiService
                         $newArticle = new Article();
                         $newArticle->setNom($unavailableProduct['nom']);
                         // Utiliser une image par défaut si besoin
-                        $newArticle->setImageUrl('https://example.com/default.jpg');
+                        $newArticle->setImageUrl($unavailableProduct['image_url']);
 
                         // Ajouter la catégorie si elle est fournie
                         if (!empty($unavailableProduct['categorie'])) {
@@ -188,6 +199,7 @@ class IAGeminiService
                 // Final flush pour les articles non disponibles
                 $this->entityManager->flush();
             }
+            dd($generatedList);
             return $generatedList;
         } catch (\Exception $e) {
             error_log('Erreur lors de la génération de la liste avec l\'IA : ' . $e->getMessage());
