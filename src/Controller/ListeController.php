@@ -175,8 +175,7 @@ final class ListeController extends AbstractController
 
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_liste_index', [], Response::HTTP_SEE_OTHER);
-        }
+            return $this->redirectToRoute('app_liste_edit', ['id' => $liste->getId()]);        }
 
         return $this->render('liste/edit.html.twig', [
             'liste' => $liste,
@@ -213,7 +212,8 @@ final class ListeController extends AbstractController
 
         $this->addFlash('success', 'Liste mise à jour avec succès');
 
-        return $this->redirectToRoute('app_liste_index');
+        return $this->redirectToRoute('app_liste_edit', ['id' => $liste->getId()]);
+
     }
 
 

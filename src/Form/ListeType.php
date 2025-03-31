@@ -17,23 +17,22 @@ class ListeType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder
-            ->add('nom') ; // Ajouter seulement le champ "nom" de la liste
+        $liste = $options['data']; // Récupérer la liste actuelle
+        $articlesSelectionnes = $liste->getListeArticles()->map(fn($la) => $la->getListeArticleMagasin())->toArray(); // Extraire les articles déjà dans la liste
 
-    // Ajouter les articles seulement si l'option 'include_articles' est true
         $builder
-            ->add('nom') // Ajouter seulement le champ "nom" de la liste
+            ->add('nom') // Champ pour le nom de la liste
             ->add('listeArticles', EntityType::class, [
-                'class' => ArticleMagasin::class, // ✅ Correction ici
-                'choice_label' => function (ArticleMagasin $articleMagasin) { // ✅ Correction ici
+                'class' => ArticleMagasin::class,
+                'choice_label' => function (ArticleMagasin $articleMagasin) {
                     return $articleMagasin->getArticleId()->getNom() . ' - ' . $articleMagasin->getPrix() . '€';
                 },
-                'multiple' => true, // Permet la sélection multiple
-                'expanded' => true, // Affichage sous forme de cases à cocher
+                'multiple' => true, // Sélection multiple
+                'expanded' => true, // Cases à cocher
                 'label' => 'Sélectionnez des articles',
-                'mapped' => false, // On gère manuellement dans le contrôleur
-            ])
-
+                'mapped' => false, // Géré manuellement dans le contrôleur
+                'data' => $articlesSelectionnes, // ✅ Pré-sélectionner les articles de la liste
+            ]);
     ;
 }
 
