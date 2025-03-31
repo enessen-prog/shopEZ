@@ -9,24 +9,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 #[Route('/article')]
 final class ArticleController extends AbstractController
 {
-    #[Route(name: 'app_article_index', methods: ['GET'])]
-    public function index(Request $request, ArticleRepository $articleRepository): Response
-    {
-        $search = $request->query->get('search');
-        $articles = $search ? $articleRepository->findBy(['nom' => $search]) : $articleRepository->findAll();
-
-        return $this->render('article/index.html.twig', [
-            'articles' => $articles,
-            'search' => $search,
-        ]);
-    }
-
     #[Route('/new', name: 'app_article_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
@@ -35,7 +24,7 @@ final class ArticleController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $imageFile = $form->get('imageFile')->getData();
+            $imageFile = $form->get('image_url')->getData();
             if ($imageFile) {
                 $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                 $safeFilename = $slugger->slug($originalFilename);
@@ -45,6 +34,12 @@ final class ArticleController extends AbstractController
                     $imageFile->move(
                         $this->getParameter('images_directory'),
                         $newFilename
+                    );
+
+                    // Copier le fichier dans le dossier assets/images
+                    copy(
+                        $this->getParameter('images_directory').'/'.$newFilename,
+                        $this->getParameter('kernel.project_dir').'/public/assets/images/'.$newFilename
                     );
                 } catch (FileException $e) {
                     // handle exception if something happens during file upload
@@ -72,7 +67,7 @@ final class ArticleController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $imageFile = $form->get('imageFile')->getData();
+            $imageFile = $form->get('image_url')->getData();
             if ($imageFile) {
                 $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                 $safeFilename = $slugger->slug($originalFilename);
@@ -82,6 +77,12 @@ final class ArticleController extends AbstractController
                     $imageFile->move(
                         $this->getParameter('images_directory'),
                         $newFilename
+                    );
+
+                    // Copier le fichier dans le dossier assets/images
+                    copy(
+                        $this->getParameter('images_directory').'/'.$newFilename,
+                        $this->getParameter('kernel.project_dir').'/public/assets/images/'.$newFilename
                     );
                 } catch (FileException $e) {
                     // handle exception if something happens during file upload
@@ -98,6 +99,18 @@ final class ArticleController extends AbstractController
         return $this->render('article/edit.html.twig', [
             'article' => $article,
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/article', name: 'app_article_index', methods: ['GET'])]
+    public function index(Request $request, ArticleRepository $articleRepository): Response
+    {
+        $search = $request->query->get('search');
+        $articles = $search ? $articleRepository->findBy(['nom' => $search]) : $articleRepository->findAll();
+
+        return $this->render('article/index.html.twig', [
+            'articles' => $articles,
+            'search' => $search,
         ]);
     }
 
