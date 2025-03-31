@@ -52,4 +52,7 @@
 
 
 
-{#{% include 'amis/amis.html.twig' with {'amis': amis, 'demandes': demandes} %}#}
+{{ include('amis/amis.html.twig',{
+    amis: 'amis' ,
+    demandes: 'demandes'
+})}}

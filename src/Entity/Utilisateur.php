@@ -41,13 +41,17 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, Ami>
      */
-    #[ORM\OneToMany(targetEntity: Ami::class, mappedBy: 'id_demandeur')]
+    #[ORM\OneToMany(targetEntity: Ami::class, mappedBy: 'id_receveur')]
     private Collection $amis;
 
     public function __construct()
     {
         $this->amis = new ArrayCollection();
     }
+
+    /**
+     * @var Collection<int, Ami>
+     */
 
     public function getId(): ?int
     {
@@ -148,7 +152,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->amis->contains($ami)) {
             $this->amis->add($ami);
-            $ami->setIdDemandeur($this);
+            $ami->setIdReceveur($this);
         }
 
         return $this;
@@ -158,11 +162,13 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->amis->removeElement($ami)) {
             // set the owning side to null (unless already changed)
-            if ($ami->getIdDemandeur() === $this) {
-                $ami->setIdDemandeur(null);
+            if ($ami->getIdReceveur() === $this) {
+                $ami->setIdReceveur(null);
             }
         }
 
         return $this;
     }
+
+
 }

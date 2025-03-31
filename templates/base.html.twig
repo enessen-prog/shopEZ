@@ -17,6 +17,7 @@
 {% block body %}{% endblock %}
 
 {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
     {{ encore_entry_script_tags('app') }}
 {% endblock %}
 </body>
