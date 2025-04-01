@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\Article;
+use App\Entity\ArticleMagasin;
 use App\Entity\Categorie;
 use App\Entity\Magasin;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -45,7 +46,8 @@ class ArticleType extends AbstractType
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
-            ]);
+            ])
+
 
         ;
     }
