@@ -21,7 +21,7 @@ différentes enseignes.
 
 1. **Cloner le projet**
    ```bash
-   git clone <url-du-dépôt>
+   git clone https://forge.univ-lyon1.fr/p2308770/shopez.git
    cd shopez
 
 2. **Installer les dépendances PHP**
