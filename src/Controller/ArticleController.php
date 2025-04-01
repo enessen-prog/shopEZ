@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Article;
 use App\Form\ArticleType;
 use App\Repository\ArticleRepository;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,6 +30,7 @@ final class ArticleController extends AbstractController
                 $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                 $safeFilename = $slugger->slug($originalFilename);
                 $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
+                $entityManager->persist($article);
 
                 try {
                     $imageFile->move(
@@ -63,6 +65,11 @@ final class ArticleController extends AbstractController
     #[Route('/{id}/edit', name: 'app_article_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Article $article, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
+        $originalArticleMagasins = new ArrayCollection();
+        foreach ($article->getArticleMagasins() as $articleMagasin) {
+            $originalArticleMagasins->add($articleMagasin);
+        }
+
         $form = $this->createForm(ArticleType::class, $article);
         $form->handleRequest($request);
 
@@ -79,16 +86,31 @@ final class ArticleController extends AbstractController
                         $newFilename
                     );
 
-                    // Copier le fichier dans le dossier assets/images
                     copy(
                         $this->getParameter('images_directory').'/'.$newFilename,
                         $this->getParameter('kernel.project_dir').'/public/assets/images/'.$newFilename
                     );
                 } catch (FileException $e) {
-                    // handle exception if something happens during file upload
+                    // Gérer l'erreur si le téléchargement échoue
                 }
 
                 $article->setImageUrl('assets/images/'.$newFilename);
+            }
+
+            // Gestion des magasins et prix
+            foreach ($originalArticleMagasins as $articleMagasin) {
+                if (!$article->getArticleMagasins()->contains($articleMagasin)) {
+                    $articleMagasin->setArticleId(null); // Sécurise la suppression
+                    $entityManager->remove($articleMagasin);
+                }
+            }
+
+            foreach ($article->getArticleMagasins() as $articleMagasin) {
+                $prix = $request->request->get('prix_' . $articleMagasin->getId());
+                if ($prix !== null) {
+                    $articleMagasin->setPrix($prix);
+                    $entityManager->persist($articleMagasin);
+                }
             }
 
             $entityManager->flush();
@@ -101,6 +123,7 @@ final class ArticleController extends AbstractController
             'form' => $form,
         ]);
     }
+
 
     #[Route('/article', name: 'app_article_index', methods: ['GET'])]
     public function index(Request $request, ArticleRepository $articleRepository): Response

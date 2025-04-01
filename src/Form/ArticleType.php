@@ -4,8 +4,11 @@ namespace App\Form;
 
 use App\Entity\Article;
 use App\Entity\Categorie;
+use App\Entity\Magasin;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -37,6 +40,13 @@ class ArticleType extends AbstractType
                 'choice_label' => 'nom',
                 'multiple' => true,
             ])
+            ->add('articleMagasins', CollectionType::class, [ // Utilisation de CollectionType
+                'entry_type' => ArticleMagasinType::class, // Formulaire dédié
+                'allow_add' => true,
+                'allow_delete' => true,
+                'by_reference' => false,
+            ]);
+
         ;
     }
 
