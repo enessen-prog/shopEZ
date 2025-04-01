@@ -44,6 +44,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Ami::class, mappedBy: 'id_receveur')]
     private Collection $amis;
 
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $adresse = null;
+
     public function __construct()
     {
         $this->amis = new ArrayCollection();
@@ -131,7 +134,19 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
+    public function getAdresse(): ?string
+    {
+            return $this->adresse;
+    }
+
+    public function setAdresse(?string $adresse): self
+    {
+            $this->adresse = $adresse;
+            return $this;
+    }
+
+
+        /**
      * @see UserInterface
      */
     public function eraseCredentials(): void

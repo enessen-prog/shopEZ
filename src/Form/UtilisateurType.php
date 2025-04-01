@@ -16,6 +16,11 @@ class UtilisateurType extends AbstractType
         $builder
             ->add('email', EmailType::class)
             ->add('pseudo', TextType::class)
+            ->add('adresse', TextType::class, [
+                'required' => false,
+                'label' => 'Adresse (facultative)',
+                'attr' => ['placeholder' => 'Saisir votre adresse']
+            ])
             ->add('password', PasswordType::class, [
                 'mapped' => false,
                 'required' => false,

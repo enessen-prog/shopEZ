@@ -15,6 +15,7 @@ use App\Repository\ListeArticleRepository;
 use App\Repository\ListeRepository;
 use App\Repository\MagasinRepository;
 use App\Repository\UtilisateurRepository;
+use App\Service\GoogleMapsService;
 use App\Service\IAGeminiService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -157,11 +158,12 @@ final class ListeController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_liste_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Liste $liste, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Liste $liste, EntityManagerInterface $entityManager,GoogleMapsService $googleMapsService): Response
     {
         $form = $this->createForm(ListeType::class, $liste);
         $form->handleRequest($request);
 
+        $apiKey = $googleMapsService->getApiKey();
         if ($form->isSubmitted() && $form->isValid()) {
             // 🔹 Récupérer les articles sélectionnés
             $articlesSelectionnes = $form->get('listeArticles')->getData();
@@ -188,6 +190,7 @@ final class ListeController extends AbstractController
         return $this->render('liste/edit.html.twig', [
             'liste' => $liste,
             'form' => $form->createView(),
+            'google_maps_api_key' => $apiKey,
         ]);
     }
     #[Route('/{id}/update', name: 'app_liste_update', methods: ['POST'])]

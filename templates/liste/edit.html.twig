@@ -89,6 +89,7 @@
 
             <div class="tab-pane" id="localiser" style="display: none;">
                 <h2>Localiser mes articles</h2>
+                <div id="map" style="height: 400px; width: 100%;"></div>
             </div>
         </div>
     </div>
@@ -104,7 +105,74 @@
         </div>
     </div>
 
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initMap" async defer></script>
+
+
     <script>
+        let map;
+
+        function initMap() {
+            // Définir les coordonnées par défaut (Lyon)
+            let defaultCoords = { lat: 45.75, lng: 4.85 };
+
+            // Récupérer la localisation de l'utilisateur
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userCoords = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        displayMap(userCoords);
+                    },
+                    (error) => {
+                        console.warn('Géolocalisation refusée ou échouée. Utilisation de l\'adresse enregistrée.');
+                        useStoredAddress();
+                    }
+                );
+            } else {
+                console.warn('Géolocalisation non supportée par ce navigateur.');
+                useStoredAddress();
+            }
+
+            function useStoredAddress() {
+                // Récupérer l'adresse enregistrée depuis les données de l'utilisateur
+                const storedAddress = "{{ utilisateur.adresse }}";
+                if (storedAddress) {
+                    geocodeAddress(storedAddress);
+                } else {
+                    displayMap(defaultCoords);
+                }
+            }
+
+            function geocodeAddress(address) {
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({ address: address }, (results, status) => {
+                    if (status === 'OK' && results[0]) {
+                        const location = results[0].geometry.location;
+                        displayMap({ lat: location.lat(), lng: location.lng() });
+                    } else {
+                        console.warn('Adresse introuvable. Utilisation des coordonnées par défaut.');
+                        displayMap(defaultCoords);
+                    }
+                });
+            }
+
+            function displayMap(coords) {
+                const map = new google.maps.Map(document.getElementById("map"), {
+                    center: coords,
+                    zoom: 12,
+                });
+
+                // Ajouter un marqueur pour indiquer la position de l'utilisateur
+                new google.maps.Marker({
+                    position: coords,
+                    map: map,
+                    title: "Votre position"
+                });
+            }
+        }
+
         function showTab(tabId, element) {
             document.getElementById('details').style.display = 'none';
             document.getElementById('gerer').style.display = 'none';
@@ -121,6 +189,11 @@
             element.classList.add('active');
             element.style.backgroundColor = 'white';
             element.style.color = 'black';
+        }
+        if (tabId === 'localiser') {
+            if (!map) {
+                initMap();
+            }
         }
 
         document.addEventListener("DOMContentLoaded", function() {
