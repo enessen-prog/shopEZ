@@ -176,7 +176,7 @@
                             {% endif %}
                         </p>
                         <div class="actionList">
-                            <a href="{{ path('app_liste_show', {'id': liste.id}) }}">Détail</a>
+                            <a href="{{ path('app_liste_edit', {'id': liste.id}) }}">Détail</a>
                             {{ include('liste/_delete_form.html.twig', {'button_label': '🗑️'}) }}
                         </div>
                     </div>
