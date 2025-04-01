@@ -32,15 +32,15 @@ différentes enseignes.
    ```bash
    npm install
 
-4. **Compiler les assets**
-   ```bash
-   npm run build
-
-5. **Créer la base de données**
+4. **Créer la base de données**
    ```bash
    php bin/console doctrine:database:create
 
-6. **Migrer la structure de la base de données**
+5. **Créer le fichier de migration**
+   ```bash
+   php bin/console doctrine:migrations:diff
+   
+6. **Migrer la structure de la base de donnée**
    ```bash
    php bin/console doctrine:migrations:migrate
 
