@@ -128,7 +128,6 @@ class IAGeminiService
             $text = str_replace(["```json", "```"], "", $text);
             // Décoder le JSON
             $generatedList = json_decode($text, true);
-
             if (json_last_error() !== JSON_ERROR_NONE) {
                 throw new \Exception('Erreur de décodage JSON : ' . json_last_error_msg());
             }
@@ -157,11 +156,11 @@ class IAGeminiService
                         $cseId = 'b0569088fb5754290';
                         $query = urlencode($unavailableProduct['nom']);
 
-                        $url = "https://www.googleapis.com/customsearch/v1?key=$key&cx=$cseId&q=$query&searchType=image";
-
+                        $url = "https://www.googleapis.com/customsearch/v1?key=$key&cx=$cseId&q=$query&searchType=image&imgColorType=trans";
                         $response = file_get_contents($url);
                         $data = json_decode($response, true);
                         $imageUrl = $data['items'][0]['link']; // Récupère le lien de la première image
+
                         // Si l'article n'existe pas, on le crée
                         $newArticle = new Article();
                         $newArticle->setNom($unavailableProduct['nom']);

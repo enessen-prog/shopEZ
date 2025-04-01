@@ -13,6 +13,11 @@ class ArticleFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
+        // Clé API et ID du moteur de recherche
+        $key = 'AIzaSyDuuTSQzHd34hffMrLE2-gvrNlppIjF7VQ';
+        $cseId = 'b0569088fb5754290';
+        $imageParDefaut = 'https://example.com/default.jpg';
+
         // Création des catégories
         $categoriesData = [
             'Alimentaire', 'Boissons', 'Hygiène', 'Électronique', 'Vêtements',
@@ -118,13 +123,31 @@ class ArticleFixtures extends Fixture
         foreach ($articlesData as $data) {
             $article = new Article();
             $article->setNom($data['nom']);
-            $article->setImageUrl($data['image_url'] ?? 'https://example.com/pizza.jpg');
+
+            // Récupération de l'image via l'API Google
+            try {
+                $query = urlencode($data['nom']);
+                $url = "https://www.googleapis.com/customsearch/v1?key=$key&cx=$cseId&q=$query&searchType=image&imgColorType=trans";
+                $response = file_get_contents($url);
+                $dataApi = json_decode($response, true);
+
+                if (isset($dataApi['items'][0]['link'])) {
+                    $imageUrl = $dataApi['items'][0]['link'];
+                } else {
+                    $imageUrl = $imageParDefaut;
+                }
+            } catch (\Exception $e) {
+                // Si l'API échoue, utiliser l'image par défaut
+                $imageUrl = $imageParDefaut;
+            }
+
+            $article->setImageUrl($imageUrl);
             $article->addCategory($categories[$data['categorie']]);
 
             $articleMagasin = new ArticleMagasin();
             $articleMagasin->setArticleId($article);
             $articleMagasin->setMagasinId($magasins[$data['magasin']]);
-            $articleMagasin->setPrix($data['prix']); // Vous pouvez définir un prix par défaut ou le récupérer des données
+            $articleMagasin->setPrix($data['prix']);
 
             $manager->persist($article);
             $manager->persist($articleMagasin);
