@@ -50,7 +50,7 @@ class ArticleFixtures extends Fixture
             ['nom' => 'Pâtes Barilla Spaghetti 500g', 'image_url' => 'https://images.ctfassets.net/ozmf1rdheomv/23hMCEA1i4csMzKuukjeOP/90d24a578bcf4e884d4799d3b061f2bd/Spaghetti_500_1-removebg-preview.png?w=1600&h=1600&fm=webp&q=50', 'prix' => 1.15, 'categorie' => 'Alimentaire', 'magasin' => 'Auchan'],
             ['nom' => 'Confiture Bonne Maman Fraise 370g', 'image_url' => 'https://www.bonnemaman.ch/uploads/styles/thehub_high/catalogues_product_image/03045320002546_C1C1_s01.png', 'prix' => 2.90, 'categorie' => 'Alimentaire', 'magasin' => 'Leclerc'],
             ['nom' => 'Céréales Kellogg’s Corn Flakes 500g', 'image_url' => 'https://www.coursesu.com/dw/image/v2/BBQX_PRD/on/demandware.static/-/Sites-digitalu-master-catalog/default/dw3a46408a/3159470000120_H1N1_1835203_S10.png?sw=388&sh=388&sm=fit', 'prix' => 2.75, 'categorie' => 'Alimentaire', 'magasin' => 'Intermarché'],
-            ['nom' => 'Huile d’olive Puget 1L', 'image_url' => 'https://www.coursesu.com/dw/image/v2/BBQX_PRD/on/demandware.static/-/Sites-digitalu-master-catalog/default/dw49936984/3178050000749_A1N1_890316_S13.png?sw=388&sh=388&sm=fit', 'prix' => 7.50, 'categorie' => 'Alimentaire', 'magasin' => 'Lidl'],
+            ['nom' => 'Huile d’olive Puget 1L', 'image_url' => 'https://m.media-amazon.com/images/I/81TMwf2QFDL.jpg', 'prix' => 7.50, 'categorie' => 'Alimentaire', 'magasin' => 'Lidl'],
             ['nom' => 'Nutella pot 750g', 'image_url' => 'https://www.ferrerofoodservice.com/fr/sites/ferrerofoodservice20_fr/files/styles/width_375/public/2023-04/750g_740x740.png?t=1742910556', 'prix' => 4.80, 'categorie' => 'Alimentaire', 'magasin' => 'Monoprix'],
             ['nom' => 'Farine de blé Francine 1kg', 'image_url' => 'https://ciss-imagearticle.s3.fr-par.scw.cloud/10157/148476/big_3_2712022.png', 'prix' => 1.35, 'categorie' => 'Alimentaire', 'magasin' => 'Carrefour'],
             ['nom' => 'Chips Lays Classique 145g', 'image_url' => 'https://www.stokhall.com/pub/media/catalog/product/cache/aab78668ac61325a02edad2fa73a5bf1/l/a/lay_s_nature_sel-350gx12_centrale_ethnique.png', 'prix' => 1.60, 'categorie' => 'Alimentaire', 'magasin' => 'Auchan'],
@@ -72,7 +72,7 @@ class ArticleFixtures extends Fixture
             ['nom' => 'Jus d’orange Tropicana 1L', 'image_url' => 'https://www.lcvtraiteur.fr/wp-content/uploads/2022/03/TPP-ORANGE-SANS-PULPE-1L-1-scaled.jpg', 'prix' => 2.80, 'categorie' => 'Boissons', 'magasin' => 'Carrefour'],
             ['nom' => 'Eau Evian 6x1L', 'image_url' => 'https://media.carrefour.fr/medias/34dec008a29149c3a9f29d2f86c8627d/p_540x540/03068320011707_H1N1_s27.png', 'prix' => 3.10, 'categorie' => 'Boissons', 'magasin' => 'Auchan'],
             ['nom' => 'Bière Heineken 6x25cl', 'image_url' => 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTH6Uo0HfR4YnmiCm5MEkCBhocyahbRRpj1cA&s', 'prix' => 5.30, 'categorie' => 'Boissons', 'magasin' => 'Monoprix'],
-            ['nom' => 'Vin rouge Bordeaux AOC 75cl', 'image_url' => 'https://www.boite-a-bio.fr/images/Image/Le-Bordeaux-AOC-Rouge.png', 'prix' => 8.90, 'categorie' => 'Boissons', 'magasin' => 'Intermarché'],
+            ['nom' => 'Vin rouge Bordeaux AOC 75cl', 'image_url' => 'https://6da6e909d2.clvaw-cdnwnd.com/637171665e16381ef01db24d75bcdeb2/200000199-6847d6847f/TABLE%20DE%20CANA-131.jpg?ph=6da6e909d2', 'prix' => 8.90, 'categorie' => 'Boissons', 'magasin' => 'Intermarché'],
             ['nom' => 'Limonade artisanale 1L', 'image_url' => 'https://cdn.mcommerce.franprix.fr/pim-product-images/2826805_0_M1_S1', 'prix' => 2.20, 'categorie' => 'Boissons', 'magasin' => 'Lidl'],
             ['nom' => 'Red Bull Energy Drink 250ml', 'image_url' => 'https://m.media-amazon.com/images/I/51Bp30CR3IL.jpg', 'prix' => 1.50, 'categorie' => 'Boissons', 'magasin' => 'Carrefour'],
             ['nom' => 'Jus de pomme bio 1L', 'image_url' => 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyqwMyMn5MZVl5EQ2sHW-daj9Ad9Nv3sJvIA&s', 'prix' => 2.90, 'categorie' => 'Boissons', 'magasin' => 'Auchan'],
@@ -112,10 +112,10 @@ class ArticleFixtures extends Fixture
 
             // Fruits & Légumes
             ['nom' => 'Pommes Golden 1kg', 'image_url' => 'https://media.carrefour.fr/medias/3f947e00929a383daac8d5ea93ae19ee/p_540x540/3276556199803-photosite-20150617-162522-0.jpg', 'categorie' => 'Fruits & Légumes', 'magasin' => 'Intermarché', 'prix' => 2.70],
-            ['nom' => 'Tomates cerises 500g', 'image_url' => 'https://images.openfoodfacts.org/images/products/359/094/100/0957/front_fr.11.full.jpg', 'categorie' => 'Fruits & Légumes', 'magasin' => 'Auchan', 'prix' => 2.50],
+            ['nom' => 'Tomates cerises 500g', 'image_url' => 'https://images.openfoodfacts.org/images/products/335/575/000/2123/front_fr.7.full.jpg', 'categorie' => 'Fruits & Légumes', 'magasin' => 'Auchan', 'prix' => 2.50],
 
             // Surgelés
-            ['nom' => 'Pizza 4 fromages Picard', 'image_url' => 'https://tb-static.uber.com/prod/image-proc/processed_images/c46253e7196cd3b9b376509f3f03f4f4/957777de4e8d7439bef56daddbfae227.jpeg', 'categorie' => 'Surgelés', 'magasin' => 'Lidl', 'prix' => 4.90],
+            ['nom' => 'Pizza 4 fromages Picard', 'image_url' => 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbYTcBVkBpx-3fZP3AgRRvzn412x0zMgjsZw&s', 'categorie' => 'Surgelés', 'magasin' => 'Lidl', 'prix' => 4.90],
             ['nom' => 'Glace Ben & Jerry’s Cookie Dough', 'image_url' => 'https://m.media-amazon.com/images/I/81uEftvlqWL.jpg', 'categorie' => 'Surgelés', 'magasin' => 'Monoprix', 'prix' => 5.70],
 
         ];
