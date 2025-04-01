@@ -118,6 +118,8 @@ final class ListeController extends AbstractController
             'averageCost'           => $averageCost,
             'minCost'               => $minMaxCost['min'] ?? 0,
             'maxCost'               => $minMaxCost['max'] ?? 0,
+            'minArticleNames'       => $minMaxCost['minArticleNames'] ?? "aucun",
+            'maxArticleNames'       => $minMaxCost['maxArticleNames'] ?? "aucun",
             'totalDepenses'         => $totalDepenses,
             'depensesParCategorie'  => $depensesParCategorie,
             'articleLePlusConsomme' => $articleLePlusConsomme,

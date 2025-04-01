@@ -144,10 +144,12 @@ class ListeArticleRepository extends ServiceEntityRepository
      */
     public function getMinMaxArticleCost(Utilisateur $user): ?array
     {
+        // Récupérer le prix minimum et maximum d'un article acheté par l'utilisateur
         $result = $this->createQueryBuilder('la')
             ->join('la.liste_article_magasin', 'am')
             ->join('la.liste_id', 'l')
             ->join('l.collaborateurListes', 'cl')
+            ->join('am.article_id', 'a')
             ->where('cl.colaborateur_id = :user')
             ->andWhere('la.achete = true')
             ->select('MIN(am.prix) as minCost, MAX(am.prix) as maxCost')
@@ -155,15 +157,48 @@ class ListeArticleRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleResult();
 
-        // Le résultat sera un tableau avec 'minCost' et 'maxCost'
-        if ($result) {
-            return [
-                'min' => $result['minCost'],
-                'max' => $result['maxCost']
-            ];
+        if (!$result) {
+            return null;
         }
-        return null;
+
+        // Récupérer les noms des articles avec le prix minimum
+        $minArticles = $this->createQueryBuilder('la')
+            ->join('la.liste_article_magasin', 'am')
+            ->join('am.article_id', 'a')
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
+            ->where('cl.colaborateur_id = :user')
+            ->andWhere('la.achete = true')
+            ->andWhere('am.prix = :minCost')
+            ->select('a.nom as name')
+            ->setParameter('user', $user)
+            ->setParameter('minCost', $result['minCost'])
+            ->getQuery()
+            ->getScalarResult();
+
+        // Récupérer les noms des articles avec le prix maximum
+        $maxArticles = $this->createQueryBuilder('la')
+            ->join('la.liste_article_magasin', 'am')
+            ->join('am.article_id', 'a')
+            ->join('la.liste_id', 'l')
+            ->join('l.collaborateurListes', 'cl')
+            ->where('cl.colaborateur_id = :user')
+            ->andWhere('la.achete = true')
+            ->andWhere('am.prix = :maxCost')
+            ->select('a.nom as name')
+            ->setParameter('user', $user)
+            ->setParameter('maxCost', $result['maxCost'])
+            ->getQuery()
+            ->getScalarResult();
+
+        return [
+            'min' => $result['minCost'],
+            'minArticleNames' => array_column($minArticles, 'name'),
+            'max' => $result['maxCost'],
+            'maxArticleNames' => array_column($maxArticles, 'name')
+        ];
     }
+
 
     // (Facultatif) Méthode supplémentaire pour dépenses par magasin (tous magasins)
     public function getDepensesParMagasin(): array
