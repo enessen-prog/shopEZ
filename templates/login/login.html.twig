@@ -6,11 +6,21 @@
 {% block body %}
     <div class="containerLogin">
         <form class="formLogin" method="post">
-            {% if error %}
-                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-            {% endif %}
 
             <h1>Connexion</h1>
+
+            {% if error %}
+                {% set customError = 'Invalid credentials.' %}
+                {% if error.messageKey == customError %}
+                    <div style="color: #4c0000; background-color: #ff9d9d; padding: 6px 12px; border-radius: 4px; font-weight: bold">
+                        Email ou mot de passe incorrect.
+                    </div>
+                {% else %}
+                    <div style="color: #4c0000; background-color: #ff9d9d; padding: 6px 12px; border-radius: 4px; font-weight: bold">
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
+            {% endif %}
 
             <input placeholder="Email" type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
 

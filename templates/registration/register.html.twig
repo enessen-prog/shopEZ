@@ -8,6 +8,18 @@
 
         <h1>Inscription</h1>
 
+        {% if form_errors(registrationForm.email) %}
+            <div style="color: #4c0000; background-color: #ff9d9d; padding: 6px 12px; border-radius: 4px; font-weight: bold">
+                {{ form_errors(registrationForm.email) }}
+            </div>
+        {% endif %}
+
+        {% if form_errors(registrationForm.plainPassword) %}
+            <div style="color: #4c0000; background-color: #ff9d9d; padding: 6px 12px; border-radius: 4px; font-weight: bold">
+                {{ form_errors(registrationForm.plainPassword) }}
+            </div>
+        {% endif %}
+
         {{ form_widget(registrationForm.email, {
             'label': false,
             'attr': {'placeholder': 'Email'}

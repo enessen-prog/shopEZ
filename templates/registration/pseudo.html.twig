@@ -7,6 +7,12 @@
         {{ form_start(form, {'attr': {'class': 'formRegister'}}) }}
         <h1>Choisissez un pseudo</h1>
 
+        {% if form_errors(form.pseudo) %}
+            <div style="color: #4c0000; background-color: #ff9d9d; padding: 6px 12px; border-radius: 4px; font-weight: bold">
+                {{ form_errors(form.pseudo) }}
+            </div>
+        {% endif %}
+
         {{ form_widget(form.pseudo, {
             'label': false,
             'attr': {'placeholder': 'Choisissez votre pseudo ...'}
