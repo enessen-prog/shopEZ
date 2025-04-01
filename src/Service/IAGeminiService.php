@@ -149,12 +149,24 @@ class IAGeminiService
                     $articleRepo = $this->entityManager->getRepository(Article::class);
                     $existingArticle = $articleRepo->findOneBy(['nom' => $unavailableProduct['nom']]);
 
+
+
                     if (!$existingArticle) {
+
+                        $key = 'AIzaSyDuuTSQzHd34hffMrLE2-gvrNlppIjF7VQ';
+                        $cseId = 'b0569088fb5754290';
+                        $query = urlencode($unavailableProduct['nom']);
+
+                        $url = "https://www.googleapis.com/customsearch/v1?key=$key&cx=$cseId&q=$query&searchType=image";
+
+                        $response = file_get_contents($url);
+                        $data = json_decode($response, true);
+                        $imageUrl = $data['items'][0]['link']; // Récupère le lien de la première image
                         // Si l'article n'existe pas, on le crée
                         $newArticle = new Article();
                         $newArticle->setNom($unavailableProduct['nom']);
                         // Utiliser une image par défaut si besoin
-                        $newArticle->setImageUrl($unavailableProduct['image_url']);
+                        $newArticle->setImageUrl($imageUrl);
 
                         // Ajouter la catégorie si elle est fournie
                         if (!empty($unavailableProduct['categorie'])) {
@@ -199,7 +211,6 @@ class IAGeminiService
                 // Final flush pour les articles non disponibles
                 $this->entityManager->flush();
             }
-            dd($generatedList);
             return $generatedList;
         } catch (\Exception $e) {
             error_log('Erreur lors de la génération de la liste avec l\'IA : ' . $e->getMessage());

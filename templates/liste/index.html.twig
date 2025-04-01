@@ -39,8 +39,8 @@
                     <div class="mb-3">
                         <label for="collaborateurSelect" class="form-label">Collaborateurs</label>
                         <select id="collaborateurSelect" name="collaborateurs[]" class="form-select" multiple>
-                            {% for utilisateur in utilisateurs %}
-                                <option value="{{ utilisateur.id }}">{{ utilisateur.pseudo }}</option>
+                            {% for ami in amis %}
+                                <option value="{{ ami.id }}">{{ ami.pseudo }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -69,8 +69,8 @@
                         <div class="mb-3">
                             <label for="collaborateurs" class="form-label">Collaborateurs</label>
                             <select name="collaborateurs[]" class="form-select" multiple>
-                                {% for utilisateur in utilisateurs %}
-                                    <option value="{{ utilisateur.id }}">{{ utilisateur.pseudo }}</option>
+                                {% for ami in amis %}
+                                    <option value="{{ ami.id }}">{{ ami.pseudo }}</option>
                                 {% endfor %}
                             </select>
                         </div>

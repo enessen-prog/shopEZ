@@ -8,6 +8,7 @@ use App\Entity\Liste;
 use App\Entity\ListeArticle;
 use App\Form\AjoutArticleType;
 use App\Form\ListeType;
+use App\Repository\AmiRepository;
 use App\Repository\ArticleMagasinRepository;
 use App\Repository\CollaborateurListeRepository;
 use App\Repository\ListeArticleRepository;
@@ -26,7 +27,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ListeController extends AbstractController
 {
     #[Route(name: 'app_liste_index', methods: ['GET', 'POST'])]
-    public function index(Request $request, ListeRepository $listeRepository, EntityManagerInterface $entityManager, ListeArticleRepository $listeArticleRepo, UtilisateurRepository $utilisateurRepository, CollaborateurListeRepository $collaborateurListeRepository): Response
+    public function index(Request $request, ListeRepository $listeRepository, EntityManagerInterface $entityManager, ListeArticleRepository $listeArticleRepo, UtilisateurRepository $utilisateurRepository, CollaborateurListeRepository $collaborateurListeRepository, AmiRepository $amiRepository): Response
     {
         //user connecté
         $createur = $this->getUser();
@@ -40,7 +41,7 @@ final class ListeController extends AbstractController
         $form = $this->createForm(AjoutArticleType::class, $liste);
         $form->handleRequest($request);
         // Récupérer tous les utilisateurs pour les afficher dans le select
-        $utilisateurs = $utilisateurRepository->findAllExceptCurrentUser($createur->getId());
+        $amis = $amiRepository->findAllFriendsOfCurrentUser($createur);
 
         // **1. Récupérer les statistiques via le Repository**
 
@@ -122,7 +123,7 @@ final class ListeController extends AbstractController
             'magasinPlusDepenseNom' => $magasinPlusDepenseNom,
             'totalDepenseMagasin'   => $totalDepenseMagasin,
 
-            'utilisateurs' => $utilisateurs //Listes de tous les utilisateurs
+            'amis' => $amis //Listes des amis de l'utilisateur
 
         ]);
     }
