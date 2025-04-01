@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Form\UtilisateurType;
+use App\Service\GoogleMapsService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,12 +13,14 @@ use Symfony\Component\Routing\Annotation\Route;
 class ProfilController extends AbstractController
 {
     #[Route('/profil/modifier', name: 'app_profil_modifier')]
-    public function modifierProfil(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher): Response
+    public function modifierProfil(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher,GoogleMapsService $googleMapsService): Response
     {
         $utilisateur = $this->getUser();
 
         $form = $this->createForm(UtilisateurType::class, $utilisateur);
         $form->handleRequest($request);
+
+        $apiKey = $googleMapsService->getApiKey();
 
         if ($form->isSubmitted() && $form->isValid()) {
             $nouveauPassword = $form->get('password')->getData();
@@ -37,6 +40,8 @@ class ProfilController extends AbstractController
 
         return $this->render('profil/modifierProfil.html.twig', [
             'form' => $form->createView(),
+            'google_maps_api_key' => $apiKey,
+
         ]);
     }
 }

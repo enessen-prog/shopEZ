@@ -146,16 +146,24 @@
             }
 
             function geocodeAddress(address) {
-                const geocoder = new google.maps.Geocoder();
-                geocoder.geocode({ address: address }, (results, status) => {
-                    if (status === 'OK' && results[0]) {
-                        const location = results[0].geometry.location;
-                        displayMap({ lat: location.lat(), lng: location.lng() });
-                    } else {
-                        console.warn('Adresse introuvable. Utilisation des coordonnées par défaut.');
+                const apiKey = '{{ google_maps_api_key }}';
+                const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`;
+
+                fetch(geocodeUrl)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'OK' && data.results.length > 0) {
+                            const location = data.results[0].geometry.location;
+                            displayMap({ lat: location.lat, lng: location.lng });
+                        } else {
+                            console.warn('Adresse introuvable via l\'API. Utilisation des coordonnées par défaut.');
+                            displayMap(defaultCoords);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur lors de la récupération des coordonnées:', error);
                         displayMap(defaultCoords);
-                    }
-                });
+                    });
             }
 
             function displayMap(coords) {
@@ -164,11 +172,38 @@
                     zoom: 12,
                 });
 
-                // Ajouter un marqueur pour indiquer la position de l'utilisateur
+                // Ajouter un marqueur pour indiquer la position de l'utilisateur avec un icône bleu
                 new google.maps.Marker({
                     position: coords,
                     map: map,
-                    title: "Votre position"
+                    title: "Votre position",
+                    icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                });
+
+                // Récupérer les supermarchés depuis le contrôleur Symfony
+                const supermarches = {{ supermarches|json_encode|raw }};
+                const magasinsAvecArticles = {{ magasinsAvecArticles|json_encode|raw }};
+
+                // Marqueurs pour chaque supermarché
+                supermarches.forEach((supermarche) => {
+                    const magasinArticles = magasinsAvecArticles[supermarche.name] || [];
+                    const articleList = magasinArticles.map(a => `${a.nom} (x${a.quantite})`).join('<br>');
+
+                    const marker = new google.maps.Marker({
+                        position: { lat: supermarche.lat, lng: supermarche.lng },
+                        map: map,
+                        title: supermarche.name,
+                        icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png" // Icône rouge pour les magasins
+                    });
+
+                    // InfoWindow au clic sur le magasin
+                    const infoWindow = new google.maps.InfoWindow({
+                        content: `<strong>${supermarche.name}</strong><br>${articleList}`
+                    });
+
+                    marker.addListener("click", () => {
+                        infoWindow.open(map, marker);
+                    });
                 });
             }
         }

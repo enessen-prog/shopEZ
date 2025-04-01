@@ -419,6 +419,13 @@ body {
     text-decoration: underline;
 }
 
+#autocomplete {
+    padding: 8px;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
 
 
 /*#############################################################*/

@@ -17,6 +17,7 @@ use App\Repository\MagasinRepository;
 use App\Repository\UtilisateurRepository;
 use App\Service\GoogleMapsService;
 use App\Service\IAGeminiService;
+use App\Service\SupermarcheService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -158,12 +159,20 @@ final class ListeController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_liste_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Liste $liste, EntityManagerInterface $entityManager,GoogleMapsService $googleMapsService): Response
+    public function edit(Request $request, Liste $liste, EntityManagerInterface $entityManager,GoogleMapsService $googleMapsService,SupermarcheService $supermarcheService, ListeArticleRepository $listeArticleRepo): Response
     {
+
         $form = $this->createForm(ListeType::class, $liste);
         $form->handleRequest($request);
+        $utilisateur = $this->getUser();
 
         $apiKey = $googleMapsService->getApiKey();
+
+        $supermarches = $supermarcheService->getSupermarches();
+        $listeArticles = $listeArticleRepo->findBy(['liste_id' => $liste->getId()]);
+
+        $magasinsAvecArticles = [];
+
         if ($form->isSubmitted() && $form->isValid()) {
             // 🔹 Récupérer les articles sélectionnés
             $articlesSelectionnes = $form->get('listeArticles')->getData();
@@ -187,10 +196,20 @@ final class ListeController extends AbstractController
 
             return $this->redirectToRoute('app_liste_edit', ['id' => $liste->getId()]);        }
 
+        foreach ($listeArticles as $listeArticle) {
+            $magasin = $listeArticle->getListeArticleMagasin()->getMagasinId();
+            $magasinsAvecArticles[$magasin->getNom()][] = [
+                'nom' => $listeArticle->getListeArticleMagasin()->getArticleId()->getNom(),
+                'quantite' => $listeArticle->getQuantite()
+            ];
+        }
         return $this->render('liste/edit.html.twig', [
             'liste' => $liste,
             'form' => $form->createView(),
             'google_maps_api_key' => $apiKey,
+            'utilisateur' => $utilisateur,
+            'supermarches' => $supermarches,
+            'magasinsAvecArticles' => $magasinsAvecArticles,
         ]);
     }
     #[Route('/{id}/update', name: 'app_liste_update', methods: ['POST'])]

@@ -19,7 +19,10 @@ class UtilisateurType extends AbstractType
             ->add('adresse', TextType::class, [
                 'required' => false,
                 'label' => 'Adresse (facultative)',
-                'attr' => ['placeholder' => 'Saisir votre adresse']
+                'attr' => [
+                    'placeholder' => 'Saisir votre adresse',
+                    'id' => 'autocomplete'  // Ajoute un ID pour l'autocomplétion
+                ]
             ])
             ->add('password', PasswordType::class, [
                 'mapped' => false,
