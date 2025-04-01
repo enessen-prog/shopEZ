@@ -31,7 +31,6 @@
                             {{ categorie.nom }}{% if not loop.last %}, {% endif %}
                         {% endfor %}
                     </p>
-
                     <a href="{{ path('app_article_edit', {'id': article.id}) }}" class="btn btn-warning">Modifier</a>
                     <form action="{{ path('app_article_delete', {'id': article.id}) }}" method="post" style="display:inline;">
                         <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">

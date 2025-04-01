@@ -18,9 +18,13 @@ class ArticleMagasinType extends AbstractType
                 'class' => Magasin::class,
                 'choice_label' => 'nom',
                 'label' => 'Magasin',
+                'placeholder' => 'Sélectionner un magasin', // ✅ Ajoute un texte par défaut
+
             ])
             ->add('prix', TextType::class, [
                 'label' => 'Prix',
+                'attr' => ['placeholder' => 'Entrez le prix'], // ✅ Ajoute un placeholder
+
             ]);
     }
 

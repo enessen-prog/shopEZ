@@ -3,8 +3,269 @@
 {% block title %}New Article{% endblock %}
 
 {% block body %}
-    {{ include('article/_form.html.twig', {
-        label: 'Ajouter un article',
-        button: 'Créer'
-    }) }}
+    <div class="article-form-container">
+        <h1>Créer un nouvel article</h1>
+
+        {{ form_start(form) }}
+        {{ form_row(form.nom) }}
+        {{ form_row(form.image_url) }}
+        {{ form_row(form.categories) }}
+
+        <h3>Prix par magasin</h3>
+        <div id="article_magasins_wrapper"
+             data-prototype="{{ form_widget(form.articleMagasins.vars.prototype)|e('html_attr') }}">
+
+            <div class="articleMagasins">
+                {% if form.articleMagasins|length > 0 %}
+                    <div class="articleMagasin-item">
+                        {{ form_row(form.articleMagasins[0].magasin_id) }}
+                        {{ form_row(form.articleMagasins[0].prix) }}
+                    </div>
+                {% else %}
+                    <div id="no-magasin-message">Aucun magasin associé. Cliquez sur "Ajouter un magasin" pour en associer un.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <button id="add_magasin_button" type="button" class="btn">Ajouter un magasin</button>
+        <button class="btn btn-success">{{ button|default('Créer') }}</button>
+        {{ form_end(form) }}
+
+        <a href="{{ path('app_article_index') }}" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.articleMagasins');
+            const addButton = document.querySelector('#add_magasin_button');
+            const prototype = document.querySelector('#article_magasins_wrapper').dataset.prototype;
+            const noMagasinMessage = document.getElementById('no-magasin-message');
+
+            // Désactiver le bouton d'ajout s'il y a déjà un magasin
+            if (document.querySelectorAll('.articleMagasin-item').length > 0) {
+                addButton.disabled = true;
+            }
+
+            // Ajouter un nouveau formulaire de magasin
+            addButton.addEventListener('click', function() {
+                // Vérifier s'il y a déjà un magasin
+                if (document.querySelectorAll('.articleMagasin-item').length > 0) {
+                    return; // Ne rien faire s'il y a déjà un magasin
+                }
+
+                // Cacher le message "aucun magasin"
+                if (noMagasinMessage) {
+                    noMagasinMessage.style.display = 'none';
+                }
+
+                // Créer le formulaire avec l'index 0
+                const newForm = prototype.replace(/__name__/g, 0);
+
+                // Créer un élément div pour contenir le nouveau formulaire
+                const item = document.createElement('div');
+                item.classList.add('articleMagasin-item');
+                item.innerHTML = newForm;
+
+                // Ajouter un bouton de suppression
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.classList.add('btn', 'btn-danger', 'remove-item');
+                removeButton.textContent = 'Supprimer';
+                item.appendChild(removeButton);
+
+                // Ajouter le nouvel élément au conteneur
+                container.appendChild(item);
+
+                // Désactiver le bouton d'ajout
+                addButton.disabled = true;
+
+                // Ajouter l'écouteur d'événement de suppression
+                removeButton.addEventListener('click', function() {
+                    // Supprimer l'élément parent (tout le formulaire de magasin)
+                    this.closest('.articleMagasin-item').remove();
+
+                    // Réactiver le bouton d'ajout
+                    addButton.disabled = false;
+
+                    // Afficher à nouveau le message "aucun magasin"
+                    if (noMagasinMessage) {
+                        noMagasinMessage.style.display = 'block';
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        /* Styles pour le formulaire d'article */
+        .article-form-container {
+            background-color: #7A5FFF;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 800px;
+            color: white;
+            box-shadow: 10px 10px 5px 0px rgba(0,0,0,0.75);
+            -webkit-box-shadow: 10px 10px 5px 0px rgba(0,0,0,0.75);
+            -moz-box-shadow: 10px 10px 5px 0px rgba(0,0,0,0.75);
+        }
+
+        .article-form-container h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2rem;
+        }
+
+        .article-form-container label {
+            color: white;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .article-form-container input[type="text"],
+        .article-form-container input[type="url"],
+        .article-form-container select,
+        .article-form-container input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: none;
+            background-color: #C6B8FF;
+            color: black;
+            outline: none;
+        }
+
+        .article-form-container input[type="text"]:focus,
+        .article-form-container input[type="url"]:focus,
+        .article-form-container select:focus,
+        .article-form-container input[type="number"]:focus {
+            background-color: white;
+            border: 2px solid #FF00FF;
+        }
+
+        /* Styles pour la section des magasins */
+        .article-form-container h3 {
+            margin-top: 20px;
+            margin-bottom: 15px;
+            color: white;
+            border-bottom: 2px solid #FF00FF;
+            padding-bottom: 8px;
+        }
+
+        .articleMagasin-item {
+            background-color: #C6B8FF;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .articleMagasin-item label {
+            color: #333;
+        }
+
+        .articleMagasin-item select,
+        .articleMagasin-item input {
+            background-color: white !important;
+            margin-bottom: 10px;
+        }
+
+        #no-magasin-message {
+            background-color: #C6B8FF;
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* Styles pour les boutons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success {
+            background-color: #FF00FF;
+            color: white;
+            width: 200px;
+            margin-top: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-success:hover {
+            background-color: #f367ff;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+            display: block;
+            margin: 10px auto;
+            width: 200px;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-danger {
+            background-color: #d9534f;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .btn-danger:hover {
+            background-color: #c9302c;
+        }
+
+        #add_magasin_button {
+            background-color: #5cb85c;
+            color: white;
+            margin-top: 10px;
+            display: block;
+            width: 200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #add_magasin_button:hover {
+            background-color: #4cae4c;
+        }
+
+        #add_magasin_button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .article-form-container {
+                padding: 20px;
+                margin: 20px 15px;
+            }
+
+            .btn-success,
+            .btn-secondary,
+            #add_magasin_button {
+                width: 100%;
+            }
+        }
+    </style>
 {% endblock %}

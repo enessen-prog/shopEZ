@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Article;
+use App\Entity\ArticleMagasin;
+use App\Entity\Magasin;
 use App\Form\ArticleType;
 use App\Repository\ArticleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -21,16 +23,21 @@ final class ArticleController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
         $article = new Article();
+        // Créer un ArticleMagasin vide par défaut
+        $articleMagasin = new ArticleMagasin();
+        $articleMagasin->setArticleId($article);
+        $article->addArticleMagasin($articleMagasin);
+
         $form = $this->createForm(ArticleType::class, $article);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Gestion de l'image
             $imageFile = $form->get('image_url')->getData();
             if ($imageFile) {
                 $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                 $safeFilename = $slugger->slug($originalFilename);
                 $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
-                $entityManager->persist($article);
 
                 try {
                     $imageFile->move(
@@ -44,12 +51,24 @@ final class ArticleController extends AbstractController
                         $this->getParameter('kernel.project_dir').'/public/assets/images/'.$newFilename
                     );
                 } catch (FileException $e) {
-                    // handle exception if something happens during file upload
+                    // Gérer l'exception en cas d'erreur lors du téléchargement
+                    $this->addFlash('error', 'Une erreur est survenue lors du téléchargement de l\'image.');
                 }
 
                 $article->setImageUrl('assets/images/'.$newFilename);
             }
 
+            // Vérifier les ArticleMagasin vides (sans magasin sélectionné)
+            foreach ($article->getArticleMagasins() as $am) {
+                if ($am->getMagasinId() === null) {
+                    $article->removeArticleMagasin($am);
+                }
+            }
+            foreach ($article->getArticleMagasins() as $articleMagasin) {
+                $entityManager->persist($articleMagasin);
+            }
+
+            // Sauvegarder l'article et ses relations
             $entityManager->persist($article);
             $entityManager->flush();
 
@@ -58,9 +77,11 @@ final class ArticleController extends AbstractController
 
         return $this->render('article/new.html.twig', [
             'article' => $article,
-            'form' => $form,
+            'form' => $form->createView(),
         ]);
     }
+
+
 
     #[Route('/{id}/edit', name: 'app_article_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Article $article, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response

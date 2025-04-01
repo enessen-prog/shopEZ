@@ -783,30 +783,6 @@ input[type="checkbox"].form-check-input {
 }
 
 
-/* Cache la checkbox native */
-.modal-content .form-check-input {
-    display: none;
-}
-
-/* Style du bloc d’article */
-.modal-content .form-check {
-    cursor: pointer;
-    border: 1px solid #dee2e6;
-    background-color: #f8f9fa;
-    padding: 0.75rem;
-    border-radius: 0.5rem;
-    transition: all 0.2s ease;
-    margin-bottom: 0.5rem;
-}
-
-/* Style quand sélectionné (via :has() ou classe JS) */
-.modal-content .form-check.checked {
-    background-color: #FF00FF;
-    color: white;
-    border-color: #FF00FF;
-}
-
-
 .modal-content {
     width: 90%;
     max-width: 600px;
