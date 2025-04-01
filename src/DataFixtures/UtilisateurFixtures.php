@@ -19,7 +19,7 @@ class UtilisateurFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         $usersData = [
-            ['pseudo' => 'Admin', 'email' => 'minh@ad.fr', 'password' => 'AdminShopez69'],
+            ['pseudo' => 'Admin', 'email' => 'minh@ad.fr', 'password' => 'AdminShopez69', 'roles' => ['ROLE_ADMIN']],
             ['pseudo' => 'MurielleRobuchon', 'email' => 'murielle@robuchon.fr', 'password' => '123456789'],
             ['pseudo' => 'Ernestin', 'email' => 'ernestin@testin.fr', 'password' => '123456789'],
             ['pseudo' => 'Stephane', 'email' => 'stephane@robuchon.fr', 'password' => '123456789'],
@@ -30,6 +30,12 @@ class UtilisateurFixtures extends Fixture
             $user->setPseudo($userData['pseudo']);
             $user->setEmail($userData['email']);
             $user->setPassword($this->passwordHasher->hashPassword($user, $userData['password']));
+
+            // Définition des rôles si présents
+            if (isset($userData['roles'])) {
+                $user->setRoles($userData['roles']);
+            }
+
             $manager->persist($user);
             $this->addReference('user_' . $key, $user);
         }
