@@ -580,7 +580,17 @@ body {
 
 
 
+.search-bar {
+    margin: 10px;
+    text-align: center;
+}
 
+.search-bar input {
+    padding: 8px;
+    width: 60%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
 /*#############################################################*/
 /*#############################################################*/
 /*############### PARTIE MOT DE PASSE OUBLIÉ ##################*/

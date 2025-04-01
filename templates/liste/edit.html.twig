@@ -87,9 +87,12 @@
                 </form>
             </div>
 
+
             <div class="tab-pane" id="localiser" style="display: none;">
                 <h2>Localiser mes articles</h2>
+
                 <div id="map" style="height: 400px; width: 100%;"></div>
+
             </div>
         </div>
     </div>
@@ -112,11 +115,23 @@
 
         window.initMap = function () {
             let defaultCoords = { lat: 45.75, lng: 4.85 };
+            let userCoords = null;
+
+            // Dictionnaire d'icônes pour les magasins
+            const icons = {
+                "Carrefour": "https://maps.google.com/mapfiles/ms/icons/blue-dot.png",
+                "Lidl": "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png",
+                "Auchan": "https://maps.google.com/mapfiles/ms/icons/green-dot.png",
+                "Leclerc": "https://maps.google.com/mapfiles/ms/icons/purple-dot.png",
+                "Intermarché": "https://maps.google.com/mapfiles/ms/icons/orange-dot.png",
+                "Monoprix": "https://maps.google.com/mapfiles/ms/icons/pink-dot.png",
+                "default": "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+            };
 
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     (position) => {
-                        const userCoords = {
+                        userCoords = {
                             lat: position.coords.latitude,
                             lng: position.coords.longitude
                         };
@@ -143,7 +158,7 @@
                     position: coords,
                     map: map,
                     title: "Votre position",
-                    icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                    icon: "http://maps.google.com/mapfiles/ms/icons/black-dot.png"
                 });
 
                 // Récupérer les magasins avec articles depuis le contrôleur
@@ -167,11 +182,12 @@
                                     position: { lat: supermarche.lat, lng: supermarche.lon },
                                     map: map,
                                     title: nom,
-                                    icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                                    icon: icons[nom] || icons['default']
                                 });
 
+                                // InfoWindow au clic sur le magasin
                                 const infoWindow = new google.maps.InfoWindow({
-                                    content: `<h4>${nom}</h4><ul>${articleList}</ul>`
+                                    content: `<h4>${nom}</h4><p>${articleList}</p>`
                                 });
 
                                 marker.addListener("click", () => {
@@ -182,7 +198,11 @@
                     })
                     .catch(error => console.error('Erreur lors de la récupération des supermarchés:', error));
             }
+
+
         }
+
+
 
     function showTab(tabId, element) {
             document.getElementById('details').style.display = 'none';
