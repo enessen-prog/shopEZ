@@ -20,8 +20,23 @@
                     <p>{{ totalDepenses }}€</p>
                 </div>
                 <div class="stat-card">Moyenne du coût par article<br>{{ averageCost }} €</div>
-                <div class="stat-card">Article le moins cher<br> {{ minArticleNames[0] }}  {{ minCost }} €</div>
-                <div class="stat-card">Article le plus cher<br> {{ maxArticleNames[0] }}  {{ maxCost }} €</div>
+                <div class="stat-card">
+                    Article le moins cher<br>
+                    {% if minArticleNames is defined and minArticleNames|length > 0 %}
+                        {{ minArticleNames[0] }} {{ minCost }} €
+                    {% else %}
+                        Aucune donnée
+                    {% endif %}
+                </div>
+
+                <div class="stat-card">
+                    Article le plus cher<br>
+                    {% if maxArticleNames is defined and maxArticleNames|length > 0 %}
+                        {{ maxArticleNames[0] }} {{ maxCost }} €
+                    {% else %}
+                        Aucune donnée
+                    {% endif %}
+                </div>
             </div>
 
             <!-- Colonne 2 : catégories -->
