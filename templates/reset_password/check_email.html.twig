@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}E-mail envoyé{% endblock %}
+
+{% block body %}
+    <div class="reset-password-container">
+        <h1 class="reset-title">E-mail envoyé ✅</h1>
+        <p>
+            Si un compte existe avec cet e-mail, un lien de réinitialisation vous a été envoyé.<br>
+            Il expirera dans {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+        </p>
+        <p>
+            Vérifiez vos spams ou <a href="{{ path('app_forgot_password_request') }}">réessayez</a>.
+        </p>
+    </div>
+{% endblock %}

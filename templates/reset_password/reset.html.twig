@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réinitialiser le mot de passe{% endblock %}
+
+{% block body %}
+    <div class="reset-password-container">
+        <h1 class="reset-title">Nouveau mot de passe</h1>
+
+        {{ form_start(resetForm, {'attr': {'class': 'reset-form'}}) }}
+        {{ form_row(resetForm.plainPassword, {'attr': {'class': 'form-control'}}) }}
+        <button class="btn btn-purple">Réinitialiser</button>
+        {{ form_end(resetForm) }}
+    </div>
+{% endblock %}
