@@ -105,17 +105,14 @@
         </div>
     </div>
 
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initMap" async defer></script>
 
 
     <script>
         let map;
 
-        function initMap() {
-            // Définir les coordonnées par défaut (Lyon)
+        window.initMap = function () {
             let defaultCoords = { lat: 45.75, lng: 4.85 };
 
-            // Récupérer la localisation de l'utilisateur
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     (position) => {
@@ -126,53 +123,22 @@
                         displayMap(userCoords);
                     },
                     (error) => {
-                        console.warn('Géolocalisation refusée ou échouée. Utilisation de l\'adresse enregistrée.');
-                        useStoredAddress();
+                        console.warn('Géolocalisation refusée. Utilisation de la position par défaut.');
+                        displayMap(defaultCoords);
                     }
                 );
             } else {
-                console.warn('Géolocalisation non supportée par ce navigateur.');
-                useStoredAddress();
-            }
-
-            function useStoredAddress() {
-                // Récupérer l'adresse enregistrée depuis les données de l'utilisateur
-                const storedAddress = "{{ utilisateur.adresse }}";
-                if (storedAddress) {
-                    geocodeAddress(storedAddress);
-                } else {
-                    displayMap(defaultCoords);
-                }
-            }
-
-            function geocodeAddress(address) {
-                const apiKey = '{{ google_maps_api_key }}';
-                const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`;
-
-                fetch(geocodeUrl)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.status === 'OK' && data.results.length > 0) {
-                            const location = data.results[0].geometry.location;
-                            displayMap({ lat: location.lat, lng: location.lng });
-                        } else {
-                            console.warn('Adresse introuvable via l\'API. Utilisation des coordonnées par défaut.');
-                            displayMap(defaultCoords);
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Erreur lors de la récupération des coordonnées:', error);
-                        displayMap(defaultCoords);
-                    });
+                console.warn('Géolocalisation non supportée.');
+                displayMap(defaultCoords);
             }
 
             function displayMap(coords) {
-                const map = new google.maps.Map(document.getElementById("map"), {
+                map = new google.maps.Map(document.getElementById("map"), {
                     center: coords,
                     zoom: 12,
                 });
 
-                // Ajouter un marqueur pour indiquer la position de l'utilisateur avec un icône bleu
+                // Marqueur pour l'utilisateur
                 new google.maps.Marker({
                     position: coords,
                     map: map,
@@ -180,35 +146,45 @@
                     icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
                 });
 
-                // Récupérer les supermarchés depuis le contrôleur Symfony
-                const supermarches = {{ supermarches|json_encode|raw }};
+                // Récupérer les magasins avec articles depuis le contrôleur
                 const magasinsAvecArticles = {{ magasinsAvecArticles|json_encode|raw }};
 
-                // Marqueurs pour chaque supermarché
-                supermarches.forEach((supermarche) => {
-                    const magasinArticles = magasinsAvecArticles[supermarche.name] || [];
-                    const articleList = magasinArticles.map(a => `${a.nom} (x${a.quantite})`).join('<br>');
+                // Récupérer les supermarchés via l'API Overpass
+                fetch("https://overpass-api.de/api/interpreter?data=[out:json][timeout:25];node[\"shop\"=\"supermarket\"](44.0,4.0,46.5,7.5);out body;")
+                    .then(response => response.json())
+                    .then(data => {
+                        const supermarches = data.elements;
 
-                    const marker = new google.maps.Marker({
-                        position: { lat: supermarche.lat, lng: supermarche.lng },
-                        map: map,
-                        title: supermarche.name,
-                        icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png" // Icône rouge pour les magasins
-                    });
+                        supermarches.forEach((supermarche) => {
+                            const nom = supermarche.tags.name;
 
-                    // InfoWindow au clic sur le magasin
-                    const infoWindow = new google.maps.InfoWindow({
-                        content: `<strong>${supermarche.name}</strong><br>${articleList}`
-                    });
+                            // Vérifier si ce supermarché est dans la liste des magasins ayant des articles
+                            if (magasinsAvecArticles[nom]) {
+                                const articles = magasinsAvecArticles[nom];
+                                const articleList = articles.map(a => `${a.nom} (x${a.quantite})`).join('<br>');
 
-                    marker.addListener("click", () => {
-                        infoWindow.open(map, marker);
-                    });
-                });
+                                const marker = new google.maps.Marker({
+                                    position: { lat: supermarche.lat, lng: supermarche.lon },
+                                    map: map,
+                                    title: nom,
+                                    icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                                });
+
+                                const infoWindow = new google.maps.InfoWindow({
+                                    content: `<h4>${nom}</h4><ul>${articleList}</ul>`
+                                });
+
+                                marker.addListener("click", () => {
+                                    infoWindow.open(map, marker);
+                                });
+                            }
+                        });
+                    })
+                    .catch(error => console.error('Erreur lors de la récupération des supermarchés:', error));
             }
         }
 
-        function showTab(tabId, element) {
+    function showTab(tabId, element) {
             document.getElementById('details').style.display = 'none';
             document.getElementById('gerer').style.display = 'none';
             document.getElementById('localiser').style.display = 'none';
@@ -266,6 +242,8 @@
             });
         }
     </script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initMap" async defer></script>
+
 
     <style>
         .shopping-list {

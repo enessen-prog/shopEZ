@@ -159,50 +159,48 @@ final class ListeController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_liste_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Liste $liste, EntityManagerInterface $entityManager,GoogleMapsService $googleMapsService,SupermarcheService $supermarcheService, ListeArticleRepository $listeArticleRepo): Response
+    public function edit(Request $request, Liste $liste, EntityManagerInterface $entityManager, GoogleMapsService $googleMapsService, SupermarcheService $supermarcheService, ListeArticleRepository $listeArticleRepo): Response
     {
-
         $form = $this->createForm(ListeType::class, $liste);
         $form->handleRequest($request);
         $utilisateur = $this->getUser();
 
         $apiKey = $googleMapsService->getApiKey();
-
         $supermarches = $supermarcheService->getSupermarches();
         $listeArticles = $listeArticleRepo->findBy(['liste_id' => $liste->getId()]);
 
         $magasinsAvecArticles = [];
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // 🔹 Récupérer les articles sélectionnés
             $articlesSelectionnes = $form->get('listeArticles')->getData();
 
-            // 🔹 Vider les articles actuels pour éviter les doublons
             foreach ($liste->getListeArticles() as $listeArticle) {
                 $entityManager->remove($listeArticle);
             }
 
-            // 🔹 Ajouter les nouveaux articles sélectionnés avec la quantité et l'état acheté
             foreach ($articlesSelectionnes as $articleMagasin) {
-
-                // Créer une nouvelle entité ListeArticle pour chaque article
                 $listeArticle = new ListeArticle();
-                $listeArticle->setListeId($liste); // Associer la liste
-                $listeArticle->setListeArticleMagasin($articleMagasin); // Associer l'article
+                $listeArticle->setListeId($liste);
+                $listeArticle->setListeArticleMagasin($articleMagasin);
                 $entityManager->persist($listeArticle);
             }
 
             $entityManager->flush();
+            return $this->redirectToRoute('app_liste_edit', ['id' => $liste->getId()]);
+        }
 
-            return $this->redirectToRoute('app_liste_edit', ['id' => $liste->getId()]);        }
-
+        // Récupérer les magasins de la liste
         foreach ($listeArticles as $listeArticle) {
             $magasin = $listeArticle->getListeArticleMagasin()->getMagasinId();
-            $magasinsAvecArticles[$magasin->getNom()][] = [
+            $nomMagasin = $magasin->getNom();
+
+            // Ajouter les articles liés à ce magasin
+            $magasinsAvecArticles[$nomMagasin][] = [
                 'nom' => $listeArticle->getListeArticleMagasin()->getArticleId()->getNom(),
                 'quantite' => $listeArticle->getQuantite()
             ];
         }
+
         return $this->render('liste/edit.html.twig', [
             'liste' => $liste,
             'form' => $form->createView(),
@@ -212,6 +210,8 @@ final class ListeController extends AbstractController
             'magasinsAvecArticles' => $magasinsAvecArticles,
         ]);
     }
+
+
     #[Route('/{id}/update', name: 'app_liste_update', methods: ['POST'])]
     public function update(Request $request, Liste $liste, EntityManagerInterface $entityManager): Response
     {
